@@ -441,6 +441,10 @@ tiene que estar encendido para que salten.
   Assistant no los trata como tales y el robot conserva su estado normal.
 - El robot no informa de qué habitación está limpiando; Clean Assistant **la deduce de su
   posición en el mapa**, y el historial lista las habitaciones a partir de eso.
+- Si una limpieza deja un **mapa nuevo pendiente**, Clean Assistant lo guarda solo cuando el robot
+  vuelve a la base **únicamente si no le consta ningún mapa guardado** (robot nuevo o
+  tras «reiniciar el mapa»). Si ya tenía uno, eliges tú **Guardar / Descartar**: un robot que se pierde
+  también empieza un mapa nuevo, a menudo parcial.
 - Una peculiaridad del robot: si mandas **"ir a un punto"** a mitad de una limpieza y después
   **"volver a la base"**, el robot puede pasar varios minutos buscando la base (unos 15 en una
   prueba con un 4090) antes de llegar a ella por sí solo.

@@ -64,6 +64,9 @@ class RobotContext:
 
     # seguimiento de un mapeo nuevo en curso: al volver a la base tras mapear -> setSaveMap
     new_map: dict = field(default_factory=lambda: {"pending": False, "moved": False})
+    # gen. legacy: "clean" = ha limpiado y, si queda un mapa sin guardar y no había ninguno, se guarda al
+    # volver a la base; "answered" = el usuario ya lo ha guardado o descartado durante esa limpieza
+    first_map: Optional[str] = None
     last_active_id: Any = None      # último mapa activo difundido (para no reenviar en cada frame)
     last_disc_sig: Any = None       # habitaciones del último descubrimiento MQTT publicado (ver on_map)
     session: Optional[dict] = None  # sesión de limpieza en curso (para el historial)
