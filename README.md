@@ -436,6 +436,9 @@ fire.
   Assistant doesn't treat them as such, and the vacuum keeps its normal state.
 - The robot doesn't report which room it is cleaning; Clean Assistant **works it out from its
   position on the map**, and the history lists the rooms from that.
+- When a clean leaves a **new map pending**, Clean Assistant saves it by itself once the robot docks
+  **only if it knows of no saved map** (a new robot, or after "reset map"). If it already had
+  one, you choose **Save / Discard**: a robot that got lost also starts a new, often partial, map.
 - A robot-side quirk: sending **"go to a spot"** in the middle of a clean and then
   **"return to dock"** can leave the robot searching for the dock for several minutes (about
   15 in one test on a 4090) before it docks by itself.

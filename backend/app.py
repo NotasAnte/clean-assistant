@@ -453,6 +453,37 @@ def _note_saved_map():
         ctx.house_maps.note_saved(s.map_head_id)
 
 
+def _no_saved_map() -> bool:
+    """True solo si nada indica que el robot tenga (o haya tenido) un mapa guardado, o si el usuario lo
+    ha reiniciado desde aquí. Ante la duda, False."""
+    m, store = getattr(ctx.robot, "map", None) or {}, ctx.house_maps
+    if ctx.robot.state.map_head_id or any(x.get("id") for x in (m.get("house") or {}).get("maps") or []):
+        return False                         # los temporales llevan el id 0
+    if store.saved == 0:
+        return True
+    return not store.saved and not any(x["id"] for x in store.maps) and not any(store.deleted)
+
+
+def _autosave_first_map():
+    """Gen. legacy: guarda el mapa pendiente al volver a la base SOLO si el robot no tenía ninguno (nuevo,
+    restablecido o con el mapa reiniciado). Si ya había uno, puede ser el mapa parcial de un robot que se
+    ha perdido y guardarlo pisaría el bueno: decide el usuario con el aviso Guardar / Descartar (#12)."""
+    if not LEGACY:
+        return
+    s = ctx.robot.state
+    if s.state == "cleaning":
+        ctx.first_map = ctx.first_map or "clean"
+    elif s.state == "docked":
+        if ctx.first_map == "answered":
+            ctx.first_map = None
+        elif ctx.first_map == "clean" and s.pending_map and _no_saved_map():
+            ctx.first_map = None             # antes de la orden, que vuelve a pasar por aquí
+            if ctx.robot.command(cmd.save_map()).get("ok") is False:
+                s.pending_map, ctx.first_map = True, "clean"     # no ha salido: se reintenta
+            else:
+                print("[mapa] primer mapa del robot: guardado al volver a la base")
+
+
 def _refresh_discovery_rooms():
     """Vuelve a anunciar las habitaciones en HA, solo si cambian: el robot manda el mapa cada pocos
     segundos y se republicaba todo el descubrimiento cada 10 s (#30)."""
@@ -871,6 +902,7 @@ def build(action: str, p: dict):
     if action == "quiet":        return cmd.set_quiet(p["is_open"], p["begin"], p["end"])
     # mapa nuevo pendiente (noticeSaveMap): guardar como mapa aparte o descartar. Ambas gen. (#17)
     if action == "pending_map":
+        ctx.first_map = None if ctx.robot.state.state == "docked" else "answered"    # ya ha decidido el usuario
         ctx.robot.state.pending_map = False
         return cmd.save_map(is_save=bool(p["save"]))
     # solo gen. legacy (3xxx/4xxx), como en Congatudo: ir a un punto, reiniciar el mapa y
@@ -1195,6 +1227,7 @@ async def lifespan(app: FastAPI):
             ctx.mqtt.publish_battery()
         if ctx.last_disc_sig is not None:     # guardar o descartar un mapa temporal cambia las habitaciones
             _refresh_discovery_rooms()
+        _autosave_first_map()                 # gen. legacy sin mapa: guarda el primero al volver a la base
         _apply_first_run_defaults()           # instalación nueva: OTA off + vaciado tras limpieza
         _ended = _track_session()             # limpieza terminada
         _fault = _track_faults()              # aviso/error nuevo
