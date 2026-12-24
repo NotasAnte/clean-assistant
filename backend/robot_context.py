@@ -20,6 +20,7 @@ from backend.history import HistoryStore
 from backend.maps import MapStore
 from backend.schedules import ScheduleStore
 from backend.sensors import SensorCare
+from backend.house import HouseStore
 from backend.zones import ZoneStore
 from conga_core.config import real_sn
 
@@ -52,6 +53,7 @@ class RobotContext:
     # almacenes persistentes: se crean en __post_init__, cada uno con su fichero en data_dir
     zones: ZoneStore = field(init=False)              # zonas de Clean Assistant
     schedules: ScheduleStore = field(init=False)      # horarios
+    houses: HouseStore = field(init=False)            # la casa en 3D (paredes, puertas y muebles) de cada mapa
     house_maps: MapStore = field(init=False)          # mapas de la casa vistos (para listar/cambiar)
     history: HistoryStore = field(init=False)         # registro de actividad (historial de limpiezas)
     battery_health: BatteryHealth = field(init=False)   # ciclos, consumo, carga y salud
@@ -92,6 +94,7 @@ class RobotContext:
     def __post_init__(self):
         self.zones = ZoneStore(self.data("zones.json"))
         self.schedules = ScheduleStore(self.data("schedules.json"))
+        self.houses = HouseStore(self.data("house.json"))
         self.house_maps = MapStore(self.data("maps.json"))
         self.history = HistoryStore(self.data("history.json"))
         self.battery_health = BatteryHealth(self.data("battery_health.json"))

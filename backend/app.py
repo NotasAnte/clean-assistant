@@ -991,6 +991,15 @@ async def broadcast_zones():
             clients.discard(ws)
 
 
+async def broadcast_house():
+    msg = json.dumps({"type": "house", "mapid": _active_map(), "house": ctx.houses.get(_active_map())})
+    for ws in list(clients):
+        try:
+            await ws.send_text(msg)
+        except Exception:
+            clients.discard(ws)
+
+
 async def broadcast_schedules():
     msg = json.dumps({"type": "schedules", "schedules": ctx.schedules.for_map(_active_map())})
     for ws in list(clients):
@@ -1669,6 +1678,28 @@ async def set_view(payload: dict):
     return {"ok": True, "view": ctx.view_settings}
 
 
+# ---- la casa en 3D: paredes, puertas y muebles del mapa activo (backend/house.py) ----
+@app.get("/api/house")
+def get_house():
+    return {"mapid": _active_map(), "house": ctx.houses.get(_active_map())}
+
+
+@app.post("/api/house/save")
+async def save_house(payload: dict):
+    """Guarda la casa del mapa activo, venga del editor o de un archivo; `house: null` la quita.
+    Si mientras se editaba ha cambiado el mapa activo, no se guarda en el que no es."""
+    if payload.get("mapid") != _active_map():
+        return {"ok": False, "error": "el mapa activo ha cambiado"}
+    if payload.get("backup"):                       # importar o vaciar: antes, copia de lo que hay
+        ctx.backups.make("importar")
+    try:
+        house = ctx.houses.set(_active_map(), payload.get("house"))
+    except ValueError as e:
+        return {"ok": False, "error": str(e)}
+    await broadcast_house()
+    return {"ok": True, "house": house}
+
+
 @app.get("/api/battery")
 def get_battery():
     """Salud de la batería: ciclos, consumo por m²/min, velocidad de carga y salud estimada."""
@@ -2336,7 +2367,8 @@ def config_export():
 def _config_export(c: RobotContext) -> dict:
     return {"clean_assistant_export": 1, "version": app.version, "exported_at": int(time.time()),
             "maps": c.house_maps.maps, "deleted": list(c.house_maps.deleted),
-            "zones": c.zones.zones, "schedules": c.schedules.plans, "view": c.view_settings}
+            "zones": c.zones.zones, "schedules": c.schedules.plans, "view": c.view_settings,
+            **({"houses": c.houses.houses} if c.houses.houses else {})}
 
 
 @app.post("/api/config/import")
@@ -2356,6 +2388,8 @@ async def config_import(payload: dict):
     if isinstance(payload.get("schedules"), list):
         ctx.schedules.plans = payload["schedules"]
         ctx.schedules._save()
+    if isinstance(payload.get("houses"), dict):
+        ctx.houses.replace(payload["houses"])
     if isinstance(payload.get("view"), dict):
         ctx.view_settings["rot"] = int(payload["view"].get("rot", 0)) % 4
         ctx.view_settings["flip"] = 1 if payload["view"].get("flip") else 0
@@ -2385,6 +2419,7 @@ async def config_import(payload: dict):
     await broadcast_zones()
     await broadcast_schedules()
     await broadcast_view()
+    await broadcast_house()
     return {"ok": True, "maps": len(ctx.house_maps.maps),
             "zones": len(ctx.zones.zones), "schedules": len(ctx.schedules.plans)}
 
