@@ -143,6 +143,11 @@ def _recv_exact(sock, n: int) -> bytes:
     return bytes(buf)
 
 
+# puntos del recorrido: cabe entera una limpieza larga. Con 1000 se recortaba varias veces y lo primero
+# que había limpiado quedaba en cuatro rectas que atravesaban paredes y muebles
+MAX_TRAIL = 8000
+
+
 class LegacyRobot:
     legacy = True                      # para que el resto (p. ej. el nombre en HA) lo distinga
 
@@ -968,7 +973,7 @@ class LegacyRobot:
             return
         self.trail.append(pt)
         self._trail_last = pt
-        if len(self.trail) > 1000:
+        if len(self.trail) > MAX_TRAIL:
             self.trail = self.trail[::2]
 
     def _fire(self, cb):

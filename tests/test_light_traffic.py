@@ -35,6 +35,10 @@ assert pose()["trail"] == [[0, 0], [2, 0]]
 r.trail = []
 assert pose()["trail"] == []
 
+# --- legacy: una limpieza de toda la casa conserva el recorrido entero (una real: 53 m², unos 3600 puntos)
+from conga_core.legacy.robot import MAX_TRAIL
+assert MAX_TRAIL >= 6000
+
 # --- MQTT
 from backend.mqtt_bridge import MqttBridge
 class Client:
