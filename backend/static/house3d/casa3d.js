@@ -133,7 +133,7 @@
       r.innerHTML = `<style>:host{display:block;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
         canvas{width:100%;height:100%;display:block;outline:none;cursor:grab}canvas.mueve{cursor:grabbing}
         .n{position:absolute;left:0;top:0;font:600 13px/1.15 var(--fuente,system-ui,sans-serif);text-align:center;pointer-events:none;color:var(--t);white-space:nowrap;text-shadow:0 0 3px var(--h),0 0 3px var(--h),0 0 6px var(--h)}
-        .n small{display:block;font-weight:450;font-size:11.5px;opacity:.75}.aqui{position:absolute;left:0;top:0;pointer-events:none;font:600 11.5px/1 var(--fuente,system-ui,sans-serif);color:#fff;background:var(--acento,#d8401a);padding:4px 6px;border-radius:3px}.aqui::after{content:'';position:absolute;left:50%;top:100%;margin-left:-4px;border:4px solid transparent;border-top-color:var(--acento,#d8401a)}.peq small{display:none}.peq .n{font-size:12px}.n.sel{color:#fff;background:var(--acento,#d8401a);padding:4px 9px;border-radius:4px;text-shadow:none}</style><canvas tabindex="0"></canvas><div id="n"></div>`;
+        .n small{display:block;font-weight:450;font-size:11.5px;opacity:.85}.aqui{position:absolute;left:0;top:0;pointer-events:none;font:600 11.5px/1 var(--fuente,system-ui,sans-serif);color:#fff;background:var(--acento,#d8401a);padding:4px 6px;border-radius:3px}.aqui::after{content:'';position:absolute;left:50%;top:100%;margin-left:-4px;border:4px solid transparent;border-top-color:var(--acento,#d8401a)}.peq small{display:none}.peq .n{font-size:12px}.n.sel{color:#fff;background:var(--acento,#d8401a);padding:4px 9px;border-radius:4px;text-shadow:none}</style><canvas tabindex="0"></canvas><div id="n"></div>`;
       this.cv = r.querySelector('canvas'); this.nom = r.querySelector('#n');
       this.cam = { az: Math.PI, el: 0.98, d: 20, x: 0, y: 0 }; this.meta = null;
       this._sel = new Set(); this._mueb = []; this._altura = 0.98; this._tema = 'dia'; this.activo = -1; this.edita = false; this.tira = false; this.laser = false; this.etiquetas = true; this.margen = { arriba: 0, abajo: 0, derecha: 0 };
@@ -428,7 +428,7 @@
       gl.uniform1f(u.resalta, 0); gl.uniform1f(u.esSuelo, 1); draw(u, 'suelo', I); gl.uniform1f(u.esSuelo, 0);
       for (const [n, m] of cosas) { gl.uniform1f(u.resalta, n === 'activo' ? 1 : 0); draw(u, n, m); }
       gl.bindVertexArray(null);
-      this.style.setProperty('--t', this._tema === 'dia' ? '#1d2225' : '#1d2225'); this.style.setProperty('--h', 'rgba(255,255,255,.95)');
+      this.style.setProperty('--t', this._tema === 'dia' ? '#1d2225' : '#fff'); this.style.setProperty('--h', this._tema === 'dia' ? 'rgba(255,255,255,.95)' : 'rgba(8,12,13,.95)');
       if (this.rob) {                               // bajo un mueble no se ve: se señala dónde está
         const o = this.aqui || (this.aqui = Object.assign(document.createElement('div'), { className: 'aqui', textContent: this.texto('Robot') })); if (!o.isConnected) this.shadowRoot.append(o);
         const i = this.muebleEn(this.rob.x, this.rob.y), tapa = i >= 0 && this._mueb[i].tipo !== 'alfombra', [x, y] = this.proyecta([this.rob.x, this.rob.y, 0.5], pv);
