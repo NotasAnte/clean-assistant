@@ -1366,7 +1366,7 @@ try{ if(localStorage.getItem('ca_view3d')!=='0') document.body.classList.add('h3
           now:{c:'--accent',l:'Zona a limpiar'}};   // limpiar ya, sin guardarla
   // orientación de la VISTA del mapa (no afecta a las coords que van al robot).
   // flip=1 por defecto: el mapa del Conga sale en espejo respecto a la casa real.
-  var LAST_W=null, LAST_ROOMS='';
+  var TRAIL_ASK=false, LAST_W=null, LAST_ROOMS='';
   var VIEW={rot:0,flip:1}, LAST_BBOX=null;
   // zoom/desplazamiento del mapa (transform CSS del wrapper; evtCell lo compensa vía getBoundingClientRect)
   var ZOOM={s:1,tx:0,ty:0};
@@ -2152,6 +2152,8 @@ try{ if(localStorage.getItem('ca_view3d')!=='0') document.body.classList.add('h3
   function mergeTrail(m){
     if(m.trail) TRAIL=m.trail;
     else if(m.add&&m.from<=TRAIL.length) TRAIL=TRAIL.slice(0,m.from).concat(m.add);
+    else if(m.add&&!TRAIL_ASK){ TRAIL_ASK=true;      // falta un trozo (se cargó el mapa entre dos envíos): se pide entero
+      fetch(BASE+'api/map').then(function(r){return r.json();}).then(function(x){ if((x.trail||[]).length>TRAIL.length)TRAIL=x.trail; }).catch(function(){}).then(function(){ TRAIL_ASK=false; }); }
   }
   function startRbt(){ if(rbtRAF||!MAP||MAP.sample) return; rbtRAF=requestAnimationFrame(tickRbt); }
   function tickRbt(){
