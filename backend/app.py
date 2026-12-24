@@ -23,6 +23,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.gzip import GZipMiddleware
 
 from conga_core import commands as cmd
 from conga_core import jsonstore
@@ -885,6 +886,20 @@ async def broadcast_map():
             clients.discard(ws)
 
 
+_trail_sent: dict = {"list": None, "n": 0}
+
+
+def _trail_news() -> dict:
+    """El recorrido para la interfaz: solo los puntos nuevos desde el envío anterior, o entero si es otra
+    lista (limpieza nueva o submuestreo). Quien se acaba de conectar ya lo tiene, con el mapa."""
+    trail = getattr(ctx.robot, "trail", None)
+    trail = [] if trail is None else trail
+    n, last = len(trail), _trail_sent["n"]
+    same = trail is _trail_sent["list"] and n >= last
+    _trail_sent.update(list=trail, n=n)
+    return {"from": last, "add": trail[last:n]} if same else {"trail": trail[:n]}
+
+
 async def broadcast_pose():
     pose = getattr(ctx.robot, "pose", None)
     if not pose:
@@ -892,8 +907,7 @@ async def broadcast_pose():
     ctx.mqtt.publish_pose()                       # expone x/y/ángulo por MQTT (floorplans externos)
     ctx.mqtt.publish_map()                         # geometría + traza por MQTT (con throttle de 10 s)
     ctx.mqtt.publish_map_image()                   # imagen en vivo si está activada (map_image_interval)
-    msg = json.dumps({"type": "pose", "pose": pose,
-                      "trail": list(getattr(ctx.robot, "trail", None) or [])})
+    msg = json.dumps({"type": "pose", "pose": pose, **_trail_news()})
     for ws in list(clients):
         try:
             await ws.send_text(msg)
@@ -1072,7 +1086,7 @@ async def _loop():
         await asyncio.sleep(LOOP_S)
         await _step("robot", lambda: ctx.robot.tick())
         await _step("interfaz", broadcast)
-        await _step("mqtt", lambda: ctx.mqtt.publish_state())
+        await _step("mqtt", lambda: ctx.mqtt.publish_state(only_new=True))
         await _step("sensores", _sensor_step)
         if CA_SCHEDULES:
             await _step("horarios", _run_due_schedules_legacy)
@@ -1153,7 +1167,7 @@ async def lifespan(app: FastAPI):
     # push inmediato: cuando el robot cambia, retransmitimos a la web Y a Home Assistant.
     def on_update():
         asyncio.run_coroutine_threadsafe(broadcast(), loop)
-        ctx.mqtt.publish_state()
+        ctx.mqtt.publish_state(only_new=True)
         ctx.mqtt.publish_map_image()              # al acabar de limpiar vuelve a la imagen base
         if ctx.battery_health.update(ctx.robot.state):  # salud de batería: nueva limpieza/carga registrada
             ctx.mqtt.publish_battery()
@@ -2516,4 +2530,14 @@ async def websocket(ws: WebSocket):
 
 
 # El frontend (estático) se sirve en la raíz. Debe ir DESPUÉS de las rutas /api y /ws.
-app.mount("/", StaticFiles(directory=str(STATIC), html=True), name="frontend")
+class _Static(StaticFiles):
+    """Que el navegador pregunte siempre si hay versión nueva (304 si no): sin esto, tras actualizar
+    podía seguir mostrando la interfaz antigua."""
+    def file_response(self, *args, **kwargs):
+        r = super().file_response(*args, **kwargs)
+        r.headers["Cache-Control"] = "no-cache"
+        return r
+
+
+app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=5)   # la página pasa de 380 KB a unos 120
+app.mount("/", _Static(directory=str(STATIC), html=True), name="frontend")

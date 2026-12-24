@@ -131,6 +131,7 @@ class MqttBridge:
         self.node = _safe_id((env("MQTT_NODE") or "").strip()) or DEFAULT_NODE
         self.uid = self._current_uid()
         self._published_uid = None
+        self._last_pub = {}              # topic -> último payload publicado (ver _pub_new)
         self._disc_cache = {}            # topic de config -> último payload publicado (ver _pub)
         self._legacy_cleaned = False   # limpieza única de "Congas fantasma" de identidades antiguas
         self._avail_state = None        # disponibilidad publicada ("online"/"offline")
@@ -283,7 +284,14 @@ class MqttBridge:
                 if self._disc_cache.get(topic) == payload:
                     return
                 self._disc_cache[topic] = payload
+            if not isinstance(payload, bytes):        # la imagen no
+                self._last_pub[topic] = payload
             self.client.publish(topic, payload, retain=retain)
+
+    def _pub_new(self, topic, payload):
+        """Como _pub, pero solo si cambia."""
+        if topic not in self._last_pub or self._last_pub[topic] != payload:
+            self._pub(topic, payload)
 
     # entidades del Conga que no existen en un RobEye (Rowenta…): no se publican (y se retiran)
     ROBEYE_SKIP = ("_low_water", "_sel_water", "_sel_mop", "_sel_base_type",
@@ -892,7 +900,10 @@ class MqttBridge:
             return value
         return self._stat_last.get(key, value)
 
-    def publish_state(self):
+    def publish_state(self, only_new=False):
+        """only_new: solo lo que ha cambiado. Limpiando, el robot informa cada segundo o dos y casi todo
+        es igual que la vez anterior; los topics son retenidos, así que HA no pierde nada."""
+        pub = self._pub_new if only_new else self._pub
         if not self.client:
             return
         s = self.robot.state
@@ -909,26 +920,26 @@ class MqttBridge:
         except (TypeError, ValueError):
             low_water = False
         payload["low_water"] = "ON" if low_water else "OFF"
-        self._pub(self.t_state, json.dumps(payload))
+        pub(self.t_state, json.dumps(payload))
         # traducido (ver el comentario equivalente en publish_discovery más arriba)
-        self._pub(f"conga/{self.node}/warning", t(self._lang(), s.warning or ""))
+        pub(f"conga/{self.node}/warning", t(self._lang(), s.warning or ""))
         active = s.state in ("cleaning", "mapping")
         area = self._session_stat("area", s.area, active)
         if area is not None:
-            self._pub(f"conga/{self.node}/area", area)
+            pub(f"conga/{self.node}/area", area)
         clean_time = self._session_stat("time", s.clean_time, active)
         if clean_time is not None:
-            self._pub(f"conga/{self.node}/time", clean_time)
-        self._pub(f"conga/{self.node}/room_now", self._current_room_name())
+            pub(f"conga/{self.node}/time", clean_time)
+        pub(f"conga/{self.node}/room_now", self._current_room_name())
         if s.quiet:
-            self._pub(f"conga/{self.node}/quiet", "on" if s.quiet.get("is_open") else "off")
-            self._pub(f"conga/{self.node}/quiet_begin", _min_to_hhmm(s.quiet.get("begin_time")))
-            self._pub(f"conga/{self.node}/quiet_end", _min_to_hhmm(s.quiet.get("end_time")))
+            pub(f"conga/{self.node}/quiet", "on" if s.quiet.get("is_open") else "off")
+            pub(f"conga/{self.node}/quiet_begin", _min_to_hhmm(s.quiet.get("begin_time")))
+            pub(f"conga/{self.node}/quiet_end", _min_to_hhmm(s.quiet.get("end_time")))
         if s.voice:
-            self._pub(f"conga/{self.node}/voice", "on" if s.voice.get("voiceMode") else "off")
-            self._pub(f"conga/{self.node}/voice_volume", str(s.voice.get("volume", 10)))
+            pub(f"conga/{self.node}/voice", "on" if s.voice.get("voiceMode") else "off")
+            pub(f"conga/{self.node}/voice_volume", str(s.voice.get("volume", 10)))
         if s.auto_upgrade is not None:
-            self._pub(f"conga/{self.node}/ota", "on" if s.auto_upgrade else "off")
+            pub(f"conga/{self.node}/ota", "on" if s.auto_upgrade else "off")
         self._pub_dust_freq()
         if s.consumables:
             # el robot (y CA) dan HORAS de uso; el sensor de HA es «% de vida restante», como la web
@@ -936,10 +947,10 @@ class MqttBridge:
                 used = s.consumables.get(key)
                 if used is not None:
                     pct = max(0, round((life - float(used)) / life * 100))
-                    self._pub(f"conga/{self.node}/consumable/{key}", str(pct))
+                    pub(f"conga/{self.node}/consumable/{key}", str(pct))
         stats = getattr(self.robot, "stats", None)       # robeye: totales del robot (get/statistics)
         if stats:
-            self._pub(f"conga/{self.node}/stats", json.dumps(stats))
+            pub(f"conga/{self.node}/stats", json.dumps(stats))
 
     # ---------------- entrada: MQTT -> robot ----------------
     def _on_connect(self, client, userdata, flags, reason_code, properties=None):
@@ -958,6 +969,7 @@ class MqttBridge:
                 self.log(f"  [MQTT] error avisando a HA de la reconexión: {e}")
         self._mqtt_was_up = True
         self._mqtt_ever_connected = True
+        self._last_pub.clear()
         self._disc_cache.clear()          # broker nuevo o reconexión: se vuelve a anunciar todo
         node = self.node
         client.publish(self.t_cmd, "", retain=True)      # limpia comandos retained viejos
@@ -1041,6 +1053,7 @@ class MqttBridge:
             if topic == "homeassistant/status":
                 if payload == "online":
                     time.sleep(1)
+                    self._last_pub.clear()
                     self._disc_cache.clear()     # HA reiniciado: hay que volver a anunciarlo todo
                     self.publish_discovery()
                 return
