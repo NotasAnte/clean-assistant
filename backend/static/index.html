@@ -369,6 +369,7 @@
   footer{position:fixed;z-index:4;left:20px;right:20px;bottom:10px;margin:0;max-width:none;display:flex;justify-content:center;align-items:center;gap:5px 14px;line-height:1.3;font-size:11.5px;white-space:nowrap}
   footer .fb{display:inline-flex;align-items:center;gap:6px;color:var(--muted)} footer .fb svg{width:15px;height:15px;color:var(--accent)} footer a{border:0}
   body.has-realmap #modeTag{display:none}
+  body.h3wait #canvasWrap,body.h3wait #zoomCtl,body.h3wait .mapctl{visibility:hidden}
   .panel,.h3p *{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
   @media(min-width:961px){ .dockbar,.mapnote{transition:left .2s} body.panel-open .dockbar,body.panel-open .mapnote{left:calc(50% - 206px)} body:has(.h3p:not([hidden])) .dockbar{left:calc(50% - 150px)} }
   @media(max-width:1180px){.dsum{display:none}}
@@ -387,6 +388,8 @@
 </style>
 </head>
 <body>
+<script>/* si va a abrirse en 3D, que no se vea antes el mapa plano */
+try{ if(localStorage.getItem('ca_view3d')!=='0') document.body.classList.add('h3wait'); }catch(e){}</script>
 <div class="wrap">
   <header class="bar">
     <div class="status">
@@ -1394,11 +1397,12 @@
     }).catch(function(e){ H3D_WAIT=null; throw e; }));
   }
   function set3d(on){
+    if(!on) document.body.classList.remove('h3wait');
     if(on===H3D_ON) return; H3D_ON=on;
     try{ localStorage.setItem('ca_view3d',on?'1':'0'); }catch(e){}
     document.getElementById('view3d').setAttribute('aria-pressed',on?'true':'false');
     if(!on){ if(H3D)H3D.cierra(); document.body.classList.remove('v3d'); document.getElementById('house3d').hidden=true; return; }
-    load3d().then(function(){ if(!H3D_ON)return; document.body.classList.add('v3d'); document.getElementById('house3d').hidden=false; H3D.abre(); })
+    load3d().then(function(){ if(!H3D_ON)return; document.body.classList.add('v3d'); document.body.classList.remove('h3wait'); document.getElementById('house3d').hidden=false; H3D.abre(); })
       .catch(function(){ set3d(false); uiAlert(t('No se pudo abrir la vista en 3D.')); });
   }
   document.getElementById('view3d').addEventListener('click',function(){ if(!H3D_ON){ exitDraw(); exitRoomEdit(); setGoto(false); } set3d(!H3D_ON); });
@@ -3114,7 +3118,7 @@
   }).catch(function(){});
   // la vista 3D se recuerda en cada equipo; la primera vez, se abre sola si este mapa ya tiene su casa montada
   (function(){ var v=null; try{ v=localStorage.getItem('ca_view3d'); }catch(e){}
-    if(v==='1') set3d(true); else if(v===null) fetch(BASE+'api/house').then(function(r){return r.json();}).then(function(r){ if(r.house)set3d(true); }).catch(function(){}); })();
+    if(v==='1') set3d(true); else if(v===null) fetch(BASE+'api/house').then(function(r){return r.json();}).then(function(r){ if(r.house)set3d(true); else document.body.classList.remove('h3wait'); }).catch(function(){ document.body.classList.remove('h3wait'); }); })();
   connect();
 })();
 </script>

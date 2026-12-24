@@ -13,11 +13,11 @@ c, run = A.ctx, asyncio.run
 CASA = {"paredes": {"angulo": .07, "polis": [{"id": 10, "n": 0, "p": [[0, 0], [3, 0], [3, 2], [0, 2]]}],
                     "puertas": [{"t": "puerta", "a": [1, 0], "b": [1.74, 0], "h": [1, .7]}, {"t": "ventana", "a": [0, 1], "b": [0, 2], "h": None}]},
         "suelo": "granito", "sillas_arriba": True, "habitaciones": {"10": "Cocina"},
-        "muebles": [{"tipo": "mesa", "x": 1, "y": 1, "giro": 1.57, "w": 2.46, "d": .635, "color": "#7a4428", "pared": True, "raro": 1}]}
+        "muebles": [{"tipo": "mesa", "x": 1, "y": 1, "giro": 1.57, "w": 2.46, "d": .635, "color": "#7a4428", "pared": True, "movil": True, "raro": 1}]}
 
 # --- validación
 ok = clean(CASA)
-assert "raro" not in ok["muebles"][0] and ok["muebles"][0]["pared"] is True and len(ok["paredes"]["puertas"]) == 2
+assert "raro" not in ok["muebles"][0] and ok["muebles"][0]["pared"] is True and ok["muebles"][0]["movil"] is True and len(ok["paredes"]["puertas"]) == 2
 assert clean(ok) == ok, "limpiar dos veces no cambia nada"
 assert clean({})["muebles"] == [] and clean({})["paredes"] is None
 
