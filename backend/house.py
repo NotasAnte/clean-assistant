@@ -69,7 +69,7 @@ def _item(q) -> dict:
         out["color"] = q["color"]
     if q.get("hojas") is not None:
         out["hojas"] = int(_num(q["hojas"], 1, 20))
-    for k in ("pasa", "pared"):          # el robot cabe debajo / la mesa va anclada a la pared
+    for k in ("pasa", "pared", "movil"):  # el robot cabe debajo / anclada a la pared / se aparta para limpiar
         if q.get(k):
             out[k] = True
     return out

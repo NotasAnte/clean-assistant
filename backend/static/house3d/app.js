@@ -33,7 +33,8 @@
     const t = host.t, st = document.createElement('style'); st.textContent = CSS; document.head.append(st);
     const casa = document.createElement('casa-3d'); casa.texto = t; casa.idioma = host.lang; casa.setAttribute('aria-label', t('La casa en 3D. Toca una habitación para elegirla.'));
     const aviso = el('div', { className: 'h3s' }); aviso.setAttribute('role', 'status'); caja.append(casa, aviso);
-    let casaG = null, mapid = null, firma = '', planta = false, ped = 0, hora = 0, ajustes = { suelo: '', sillas_arriba: false }, listo = false;
+    let casaG = null, mapid = null, firma = '', planta = false, ped = 0, hora = 0, ajustes = { suelo: '', sillas_arriba: false }, listo = false, pedida = false;
+    casa.style.visibility = 'hidden';             // hasta tener la casa: ni lienzo vacío ni paredes sin muebles
 
     // ---------- colores de la aplicación ----------
     function tema() {
@@ -45,7 +46,7 @@
     // ---------- mapa y casa ----------
     const limpiando = () => ['cleaning', 'paused', 'returning'].includes(host.st().state);
     function mapa(forzar) {
-      const m = host.map(); if (!m || m.sample || m.no_map || !m.cells_b64 || !m.world) return;
+      const m = host.map(); if (!pedida || !m || m.sample || m.no_map || !m.cells_b64 || !m.world) return;
       // con las paredes ya puestas, el plano solo depende de la caja y de las habitaciones; sin ellas, del
       // mapa entero, que mientras limpia cambia a cada poco: entonces, como mucho cada 30 s
       const base = JSON.stringify([m.bbox, (m.rooms || []).map(r => [r.id, r.name, r.material, r.named])]), f = base + (casaG && casaG.paredes ? '' : m.cells_b64);
@@ -57,10 +58,10 @@
       if (casa._acabado !== ajustes.suelo) casa.acabado = ajustes.suelo;
       if (g.muebles) casa.guardados = g.muebles; else casa.muebles = casa.sugeridos();
       if (cam && !forzar) casa.cam = cam; else encuadra(true);
-      listo = true; seleccion(); robot(); sillas();
+      listo = true; casa.style.visibility = ''; seleccion(); robot(); sillas();
     }
     async function pide() {                       // la casa guardada para el mapa activo
-      try { const r = await (await fetch(host.base + 'api/house')).json(); recibe(r); } catch (e) { mapa(true); }
+      try { const r = await (await fetch(host.base + 'api/house')).json(); pedida = true; recibe(r); } catch (e) { pedida = true; mapa(true); }
     }
     function recibe(r) {
       const igual = listo && r.mapid === mapid && JSON.stringify(r.house) === JSON.stringify(casaG);
@@ -88,7 +89,7 @@
     // ---------- estado en vivo ----------
     function robot() { if (!listo) return; const r = host.robot(); casa.camino(r.trail, r.n); if (r.x != null) { const k = [r.x, r.y, r.angle].map(v => Math.round((v || 0) * 50)).join(); if (k !== casa._ur) { casa._ur = k; casa.pose = r; } } }
     function seleccion() { if (!listo) return; const s = [...host.selected]; if (String(s) !== String([...casa.seleccion])) casa.seleccion = s; }
-    function sillas() { if (listo) casa.recogidas = ajustes.sillas_arriba && limpiando() && !casa.edita ? casa.plano.hab.filter(h => h.nombre).map(h => h.id) : null; }
+    function sillas() { if (!listo) return; casa.aparta = limpiando() && !casa.edita; casa.recogidas = ajustes.sillas_arriba && limpiando() && !casa.edita ? casa.plano.hab.filter(h => h.nombre).map(h => h.id) : null; }
 
     // ---------- botones de la cabecera ----------
     const boton = (txt, tit, f) => { const b = el('button', { className: 'iconbtn only3d', type: 'button', title: tit, textContent: txt }); b.setAttribute('aria-label', tit); b.setAttribute('aria-pressed', 'false'); b.onclick = () => f(b); host.bar.append(b); return b; };
@@ -106,6 +107,8 @@
     const num = (txt, k) => { const i = el('input', { type: 'number', min: 20, max: 500, step: 1 }); i.onchange = () => { const v = +i.value / 100; if (v >= .1 && v <= 5) casa.cambia(q => { q[k] = v; }); }; return { i, l: el('label', {}, txt, i) }; };
     const an = num(t('Ancho (cm)'), 'w'), fo = num(t('Fondo (cm)'), 'd'), nom = el('b');
     const ficha = el('div', { className: 'caja', hidden: true }, nom, el('div', { className: 'dos' }, an.l, fo.l, b(t('Girar'), () => casa.cambia(q => { q.giro = (q.giro || 0) + Math.PI / 2; })), b(t('Quitar'), () => casa.borra())));
+    const mov = el('input', { type: 'checkbox' }); mov.onchange = () => casa.cambia(q => { if (mov.checked) q.movil = true; else delete q.movil; });
+    ficha.append(el('label', { className: 'si' }, mov, t('Se aparta para limpiar')));
     const laser = el('input', { type: 'checkbox' }); laser.onchange = () => { casa.laser = laser.checked; casa.montaMuebles(); casa.pinta(); };
     const muros = el('div', { className: 'caja', hidden: true }, b(t('Deshacer'), () => casa.deshaz()), b(t('Volver a lo que midió el robot'), async () => { if (!(await host.confirm(t('¿Quitar las paredes corregidas y las puertas? Los muebles se quedan.')))) return; pasado(); casa.paredesPropias = null; guarda(); }), el('label', { className: 'si' }, laser, t('Ver todo lo que detecta el láser')));
     const suelo = el('select', {}, el('option', { value: '', textContent: t('Según la habitación') }), el('option', { value: 'granito', textContent: t('Granito') }));
@@ -122,7 +125,7 @@
     function modo(k) { casa.tira = k === 'paredes'; casa.elige(-1); ayuda.textContent = TX[k]; for (const q in pes) { pes[q][1].forEach(e => { e.hidden = q !== k; }); document.getElementById('h3-' + q).setAttribute('aria-pressed', q === k); } casa.edita = !panel.hidden && k !== 'archivo'; }
     function controles() { suelo.value = ajustes.suelo; sube.checked = ajustes.sillas_arriba; }
     function edita(v) { panel.hidden = !v; bE.setAttribute('aria-pressed', v); if (v) { modo('muebles'); controles(); } else { casa.elige(-1); casa.tira = casa.edita = false; } casa.etiquetas = !v; sillas(); if (v) host.closePane(); encuadra(); }
-    casa.addEventListener('mueble', e => { const q = e.detail; ficha.hidden = !q; if (!q) return; nom.textContent = t(window.Casa3D.catalogo.find(m => m.id === q.tipo).nombre); an.i.value = Math.round(q.w * 100); fo.i.value = Math.round(q.d * 100); });
+    casa.addEventListener('mueble', e => { const q = e.detail; ficha.hidden = !q; if (!q) return; nom.textContent = t(window.Casa3D.catalogo.find(m => m.id === q.tipo).nombre); an.i.value = Math.round(q.w * 100); fo.i.value = Math.round(q.d * 100); mov.checked = !!q.movil; });
     casa.addEventListener('muebles', guarda);
     casa.addEventListener('paredes', () => { casa._ur = ''; robot(); guarda(); });
     casa.addEventListener('habitacion', e => { const h = casa.plano.hab.find(q => q.id === e.detail.id); if (h && h.nombre) host.toggle(h.id); });

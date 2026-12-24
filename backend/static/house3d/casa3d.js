@@ -133,7 +133,7 @@
       r.innerHTML = `<style>:host{display:block;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
         canvas{width:100%;height:100%;display:block;outline:none;cursor:grab}canvas.mueve{cursor:grabbing}
         .n{position:absolute;left:0;top:0;font:600 13px/1.15 var(--fuente,system-ui,sans-serif);text-align:center;pointer-events:none;color:var(--t);white-space:nowrap;text-shadow:0 0 3px var(--h),0 0 3px var(--h),0 0 6px var(--h)}
-        .n small{display:block;font-weight:450;font-size:11.5px;opacity:.75}.aqui{position:absolute;left:0;top:0;pointer-events:none;font:600 11.5px/1 var(--fuente,system-ui,sans-serif);color:#fff;background:var(--acento,#d8401a);padding:4px 6px;border-radius:3px}.aqui::after{content:'';position:absolute;left:50%;top:100%;margin-left:-4px;border:4px solid transparent;border-top-color:var(--acento,#d8401a)}.peq small{display:none}.peq .n{font-size:12px}.n.sel{color:#fff;background:var(--acento,#d8401a);padding:4px 9px;border-radius:4px;text-shadow:none}</style><canvas tabindex="0"></canvas><div id="n"></div>`;
+        .n small{display:block;font-weight:450;font-size:11.5px;opacity:.85}.aqui{position:absolute;left:0;top:0;pointer-events:none;font:600 11.5px/1 var(--fuente,system-ui,sans-serif);color:#fff;background:var(--acento,#d8401a);padding:4px 6px;border-radius:3px}.aqui::after{content:'';position:absolute;left:50%;top:100%;margin-left:-4px;border:4px solid transparent;border-top-color:var(--acento,#d8401a)}.peq small{display:none}.peq .n{font-size:12px}.n.sel{color:#fff;background:var(--acento,#d8401a);padding:4px 9px;border-radius:4px;text-shadow:none}</style><canvas tabindex="0"></canvas><div id="n"></div>`;
       this.cv = r.querySelector('canvas'); this.nom = r.querySelector('#n');
       this.cam = { az: Math.PI, el: 0.98, d: 20, x: 0, y: 0 }; this.meta = null;
       this._sel = new Set(); this._mueb = []; this._altura = 0.98; this._tema = 'dia'; this.activo = -1; this.edita = false; this.tira = false; this.laser = false; this.etiquetas = true; this.margen = { arriba: 0, abajo: 0, derecha: 0 };
@@ -312,6 +312,8 @@
     get tema() { return this._tema; }
 
     // ---------- muebles ----------
+    /* Lo que se aparta para limpiar (q.movil) se ve transparente mientras limpia: por ahí también pasa el robot. */
+    set aparta(v) { v = !!v; if (v === !!this._aparta) return; this._aparta = v; if (this.gl && this.plano) { this.montaMuebles(); this.pinta(); } }
     static get catalogo() { return Object.entries(MUEBLES).map(([id, m]) => ({ id, nombre: m.n, w: m.w, d: m.d })); }
     set muebles(l) { this._mueb = l.map(q => ({ ...q })); if (this.gl && this.plano) { this.montaMuebles(); this.pinta(); } }
     get muebles() { return this._mueb; }
@@ -341,10 +343,10 @@
     }
     volcada(q) { const m = this.malla(q), v = m.v, z = (0.76 + 0.48) * ALTO; for (let i = 0; i < v.length; i += 9) { v[i] = -v[i]; v[i + 2] = z - v[i + 2]; v[i + 3] = -v[i + 3]; v[i + 5] = -v[i + 5]; } const k = q.color ? hex(q.color) : C.madera; m.caja(-q.w / 2, -q.d / 2, 0.765 * ALTO, q.w / 2, q.d / 2, 0.822 * ALTO, k.map(n => n * 0.88)); return m; }   // el asiento por debajo, que del derecho no se dibuja
     montaMuebles() {
-      const todo = [], arriba = this.subidas(); this._mueb.forEach((q, i) => { const s = arriba.get(i); if (s) { for (const v of this.volcada(q).girada(s.x, s.y, 0, s.giro)) todo.push(v); return; } if (i !== this.activo && MUEBLES[q.tipo]) for (const v of this.malla(q).girada(q.x, q.y, 0, q.giro || 0)) todo.push(v); });
-      this.bultos(); this.sube('muebles', todo, true); const a = this._mueb[this.activo]; this.sube('activo', a ? this.malla(a).v : [], true);
+      const todo = [], claros = [], arriba = this.subidas(); this._mueb.forEach((q, i) => { const s = arriba.get(i); if (s) { for (const v of this.volcada(q).girada(s.x, s.y, 0, s.giro)) todo.push(v); return; } if (i !== this.activo && MUEBLES[q.tipo]) for (const v of this.malla(q).girada(q.x, q.y, 0, q.giro || 0)) (this._aparta && q.movil ? claros : todo).push(v); });
+      this.bultos(); this.sube('muebles', todo, true); this.sube('claros', claros, true); const a = this._mueb[this.activo]; this.sube('activo', a ? this.malla(a).v : [], true);
     }
-    pon(tipo) { const t = MUEBLES[tipo]; this._mueb.push({ tipo, x: this.cam.x, y: this.cam.y, giro: 0, w: t.w, d: t.d }); this.elige(this._mueb.length - 1); this.avisa(); }
+    pon(tipo) { const t = MUEBLES[tipo]; this._mueb.push({ tipo, x: this.cam.x, y: this.cam.y, giro: 0, w: t.w, d: t.d, ...(['planta', 'arbol', 'sillaoficina'].includes(tipo) ? { movil: true } : {}) }); this.elige(this._mueb.length - 1); this.avisa(); }
     elige(i) { this.activo = i; this.montaMuebles(); this.pinta(); this.dispatchEvent(new CustomEvent('mueble', { detail: this._mueb[i] || null })); }
     cambia(f) { const q = this._mueb[this.activo]; if (!q) return; f(q); this.montaMuebles(); this.pinta(); this.avisa(); this.dispatchEvent(new CustomEvent('mueble', { detail: q })); }
     borra() { if (this.activo < 0) return; this._mueb.splice(this.activo, 1); this.elige(-1); this.avisa(); }
@@ -427,11 +429,15 @@
       [['som', this.somT], ['tex', this.tSuelo], ['capa', this.tCapa]].forEach(([n, x], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); gl.uniform1i(u[n], i); }); gl.activeTexture(gl.TEXTURE0);
       gl.uniform1f(u.resalta, 0); gl.uniform1f(u.esSuelo, 1); draw(u, 'suelo', I); gl.uniform1f(u.esSuelo, 0);
       for (const [n, m] of cosas) { gl.uniform1f(u.resalta, n === 'activo' ? 1 : 0); draw(u, n, m); }
+      if (this.mallas.claros && this.mallas.claros.n) {   // primero solo la profundidad: así no se ven las caras de dentro
+        gl.uniform1f(u.resalta, 0); gl.colorMask(false, false, false, false); draw(u, 'claros', I); gl.colorMask(true, true, true, true);
+        gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, 0.3); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); gl.depthFunc(gl.LEQUAL); draw(u, 'claros', I); gl.depthFunc(gl.LESS); gl.disable(gl.BLEND);
+      }
       gl.bindVertexArray(null);
-      this.style.setProperty('--t', this._tema === 'dia' ? '#1d2225' : '#1d2225'); this.style.setProperty('--h', 'rgba(255,255,255,.95)');
+      this.style.setProperty('--t', this._tema === 'dia' ? '#1d2225' : '#fff'); this.style.setProperty('--h', this._tema === 'dia' ? 'rgba(255,255,255,.95)' : 'rgba(8,12,13,.95)');
       if (this.rob) {                               // bajo un mueble no se ve: se señala dónde está
         const o = this.aqui || (this.aqui = Object.assign(document.createElement('div'), { className: 'aqui', textContent: this.texto('Robot') })); if (!o.isConnected) this.shadowRoot.append(o);
-        const i = this.muebleEn(this.rob.x, this.rob.y), tapa = i >= 0 && this._mueb[i].tipo !== 'alfombra', [x, y] = this.proyecta([this.rob.x, this.rob.y, 0.5], pv);
+        const i = this.muebleEn(this.rob.x, this.rob.y), tapa = i >= 0 && this._mueb[i].tipo !== 'alfombra' && !(this._aparta && this._mueb[i].movil), [x, y] = this.proyecta([this.rob.x, this.rob.y, 0.5], pv);
         o.style.display = tapa ? '' : 'none'; o.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
       }
       if (this.et) { this.nom.className = this.clientHeight / (2 * Math.tan(0.25) * this.cam.d) < 42 ? 'peq' : ''; for (const q of this.et) { const [x, y] = this.proyecta(q.p, pv); q.d.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; q.d.style.display = this.etiquetas ? '' : 'none'; } }
