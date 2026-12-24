@@ -18,7 +18,7 @@ KEEP_DAILY = 7
 KEEP_EVENTS = 10
 DAY_S = 24 * 3600
 NAME = re.compile(r"\d{8}-\d{6}-(diaria|borrar|mapa|importar)\.json")
-_CONTENT = ("maps", "deleted", "zones", "schedules", "view")
+_CONTENT = ("maps", "deleted", "zones", "schedules", "view", "houses")
 
 
 class Backups:
@@ -47,7 +47,7 @@ class Backups:
     def make(self, reason: str, now: float | None = None) -> str | None:
         """Hace una copia. No repite si es igual que la última, ni guarda una vacía."""
         data = self.export()
-        if not any(data.get(k) for k in ("maps", "zones", "schedules")):
+        if not any(data.get(k) for k in ("maps", "zones", "schedules", "houses")):
             return None
         names = self._names()
         last = self.read(names[0]) if names else None
