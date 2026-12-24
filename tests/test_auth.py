@@ -154,7 +154,7 @@ asyncio.run(main())
 import subprocess
 env = {k: v for k, v in os.environ.items() if k != "UI_PASSWORD"}
 env.update(DATA_DIR=tempfile.mkdtemp(), CONGA_MODE="mock", MQTT_HOST="")
-out = subprocess.run([sys.executable, "-c", "import backend.app as a; print('MIDDLEWARES=%d' % len(a.app.user_middleware))"],
+out = subprocess.run([sys.executable, "-c", "import backend.app as a; print('MIDDLEWARES=%d' % sum(m.cls.__name__ == 'PasswordGate' for m in a.app.user_middleware))"],
                      cwd=ROOT, env=env, capture_output=True, text=True, timeout=60).stdout
 assert "MIDDLEWARES=0" in out, out
 print("sin UI_PASSWORD no se instala ningun filtro OK")

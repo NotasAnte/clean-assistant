@@ -33,7 +33,7 @@
     const t = host.t, st = document.createElement('style'); st.textContent = CSS; document.head.append(st);
     const casa = document.createElement('casa-3d'); casa.texto = t; casa.idioma = host.lang; casa.setAttribute('aria-label', t('La casa en 3D. Toca una habitación para elegirla.'));
     const aviso = el('div', { className: 'h3s' }); aviso.setAttribute('role', 'status'); caja.append(casa, aviso);
-    let casaG = null, mapid = null, firma = '', planta = false, ped = 0, hora = 0, ajustes = { suelo: '', sillas_arriba: false }, listo = false, pedida = false;
+    let casaG = null, mapid = null, firma = '', habs = '', planta = false, ped = 0, hora = 0, ajustes = { suelo: '', sillas_arriba: false }, listo = false, pedida = false;
     casa.style.visibility = 'hidden';             // hasta tener la casa: ni lienzo vacío ni paredes sin muebles
 
     // ---------- colores de la aplicación ----------
@@ -49,9 +49,12 @@
       const m = host.map(); if (!pedida || !m || m.sample || m.no_map || !m.cells_b64 || !m.world) return;
       // con las paredes ya puestas, el plano solo depende de la caja y de las habitaciones; sin ellas, del
       // mapa entero, que mientras limpia cambia a cada poco: entonces, como mucho cada 30 s
-      const base = JSON.stringify([m.bbox, (m.rooms || []).map(r => [r.id, r.name, r.material, r.named])]), f = base + (casaG && casaG.paredes ? '' : m.cells_b64);
+      const hs = JSON.stringify((m.rooms || []).map(r => [r.id, r.name, r.material, r.named]));
+      // limpiando, el mapa crece cada pocos segundos: con las paredes puestas no hay nada que rehacer (ver robot())
+      if (!forzar && listo && casaG && casaG.paredes && hs === habs && limpiando()) return;
+      const base = JSON.stringify(m.bbox) + hs, f = base + (casaG && casaG.paredes ? '' : m.cells_b64);
       if (!forzar && listo && (f === firma || casa.edita || (firma.startsWith(base) && limpiando() && Date.now() - hora < 30000))) return;
-      firma = f; hora = Date.now(); const cam = listo ? { ...casa.cam } : null;
+      firma = f; habs = hs; hora = Date.now(); const cam = listo ? { ...casa.cam } : null;
       const g = casaG || { paredes: null, muebles: null };
       casa.amueblada = !!casaG; casa._corr = g.paredes || null;
       casa.mapa = { ...m, robot: null, rooms: (m.rooms || []).map(r => r.named === false ? { ...r, name: '' } : r) };
@@ -87,7 +90,10 @@
     let td; function dice(s) { aviso.textContent = s; clearTimeout(td); td = setTimeout(() => { aviso.textContent = ''; }, 2500); }
 
     // ---------- estado en vivo ----------
-    function robot() { if (!listo) return; const r = host.robot(); casa.camino(r.trail, r.n); if (r.x != null) { const k = [r.x, r.y, r.angle].map(v => Math.round((v || 0) * 50)).join(); if (k !== casa._ur) { casa._ur = k; casa.pose = r; } } }
+    function robot() { if (!listo) return; const r = host.robot(); casa.camino(r.trail, r.n); if (r.x != null) {
+      const m = host.map(), o = casa._mapa;        // las celdas son del último mapa: se pasan a las del que está montado
+      if (m && o && m.world && m.bbox) { r.x += (m.world.min_x - o.world.min_x) / o.world.res + m.bbox[0] - o.bbox[0]; r.y += (m.world.min_y - o.world.min_y) / o.world.res + m.bbox[1] - o.bbox[1]; }
+      const k = [r.x, r.y, r.angle].map(v => Math.round((v || 0) * 50)).join(); if (k !== casa._ur) { casa._ur = k; casa.pose = r; } } }
     function seleccion() { if (!listo) return; const s = [...host.selected]; if (String(s) !== String([...casa.seleccion])) casa.seleccion = s; }
     function sillas() { if (!listo) return; casa.aparta = limpiando() && !casa.edita; casa.recogidas = ajustes.sillas_arriba && limpiando() && !casa.edita ? casa.plano.hab.filter(h => h.nombre).map(h => h.id) : null; }
 

@@ -21,7 +21,7 @@ def tick():
     calls["tick"] += 1
     raise RuntimeError("fallo de prueba")
 old_tick, c.robot.tick = c.robot.tick, tick
-old_pub, c.mqtt.publish_state = c.mqtt.publish_state, lambda: calls.__setitem__("mqtt", calls["mqtt"] + 1)
+old_pub, c.mqtt.publish_state = c.mqtt.publish_state, lambda **k: calls.__setitem__("mqtt", calls["mqtt"] + 1)
 async def few():
     t = asyncio.create_task(A._loop()); await asyncio.sleep(0.4); assert not t.done(); t.cancel()
 run(few())

@@ -771,6 +771,78 @@ try{ if(localStorage.getItem('ca_view3d')!=='0') document.body.classList.add('h3
   // Diccionario. Clave = texto ORIGEN en español (colapsando espacios). Solo se listan los
   // idiomas que difieren del español; lo que falte cae al español.
   var STR={
+  "La casa en 3D. Toca una habitación para elegirla.":{en:"The house in 3D. Tap a room to select it.",pt:"A casa em 3D. Toca numa divisão para a escolher.",fr:"La maison en 3D. Touchez une pièce pour la choisir.",pl:"Dom w 3D. Dotknij pomieszczenia, aby je wybrać.",de:"Das Haus in 3D. Tippe auf einen Raum, um ihn auszuwählen.",it:"La casa in 3D. Tocca una stanza per sceglierla.",nl:"Het huis in 3D. Tik op een kamer om die te kiezen.",ca:"La casa en 3D. Toca una habitació per triar-la."},
+  "Guardado":{en:"Saved",pt:"Guardado",fr:"Enregistré",pl:"Zapisano",de:"Gespeichert",it:"Salvato",nl:"Opgeslagen",ca:"Desat"},
+  "No se pudo guardar.":{en:"Could not save.",pt:"Não foi possível guardar.",fr:"Impossible d'enregistrer.",pl:"Nie udało się zapisać.",de:"Speichern fehlgeschlagen.",it:"Impossibile salvare.",nl:"Opslaan is mislukt.",ca:"No s'ha pogut desar."},
+  "Ver desde arriba":{en:"View from above",pt:"Ver de cima",fr:"Vue de dessus",pl:"Widok z góry",de:"Von oben ansehen",it:"Vista dall'alto",nl:"Van bovenaf bekijken",ca:"Veure des de dalt"},
+  "Editar paredes y muebles":{en:"Edit walls and furniture",pt:"Editar paredes e móveis",fr:"Modifier les murs et les meubles",pl:"Edytuj ściany i meble",de:"Wände und Möbel bearbeiten",it:"Modifica pareti e mobili",nl:"Muren en meubels bewerken",ca:"Editar parets i mobles"},
+  "Ancho (cm)":{en:"Width (cm)",pt:"Largura (cm)",fr:"Largeur (cm)",pl:"Szerokość (cm)",de:"Breite (cm)",it:"Larghezza (cm)",nl:"Breedte (cm)",ca:"Amplada (cm)"},
+  "Fondo (cm)":{en:"Depth (cm)",pt:"Profundidade (cm)",fr:"Profondeur (cm)",pl:"Głębokość (cm)",de:"Tiefe (cm)",it:"Profondità (cm)",nl:"Diepte (cm)",ca:"Fondària (cm)"},
+  "Girar":{en:"Rotate",pt:"Rodar",fr:"Pivoter",pl:"Obróć",de:"Drehen",it:"Ruota",nl:"Draaien",ca:"Girar"},
+  "Quitar":{en:"Remove",pt:"Remover",fr:"Retirer",pl:"Usuń",de:"Entfernen",it:"Rimuovi",nl:"Verwijderen",ca:"Treure"},
+  "Se aparta para limpiar":{en:"Moved out of the way for cleaning",pt:"Afasta-se para limpar",fr:"Déplacé pour le nettoyage",pl:"Odsuwane na czas sprzątania",de:"Wird zum Reinigen weggestellt",it:"Si sposta per pulire",nl:"Wordt opzijgezet bij het schoonmaken",ca:"S'aparta per netejar"},
+  "Deshacer":{en:"Undo",pt:"Anular",fr:"Annuler",pl:"Cofnij",de:"Rückgängig",it:"Annulla",nl:"Ongedaan maken",ca:"Desfer"},
+  "Volver a lo que midió el robot":{en:"Go back to what the robot measured",pt:"Voltar ao que o robô mediu",fr:"Revenir à ce que le robot a mesuré",pl:"Wróć do pomiarów robota",de:"Zurück zur Messung des Roboters",it:"Torna a ciò che ha misurato il robot",nl:"Terug naar wat de robot heeft gemeten",ca:"Tornar al que va mesurar el robot"},
+  "¿Quitar las paredes corregidas y las puertas? Los muebles se quedan.":{en:"Remove the corrected walls and the doors? The furniture stays.",pt:"Remover as paredes corrigidas e as portas? Os móveis ficam.",fr:"Retirer les murs corrigés et les portes ? Les meubles restent.",pl:"Usunąć poprawione ściany i drzwi? Meble zostaną.",de:"Korrigierte Wände und Türen entfernen? Die Möbel bleiben.",it:"Rimuovere le pareti corrette e le porte? I mobili restano.",nl:"De gecorrigeerde muren en de deuren verwijderen? De meubels blijven staan.",ca:"Treure les parets corregides i les portes? Els mobles es queden."},
+  "Ver todo lo que detecta el láser":{en:"Show everything the laser detects",pt:"Ver tudo o que o laser deteta",fr:"Voir tout ce que détecte le laser",pl:"Pokaż wszystko, co wykrywa laser",de:"Alles anzeigen, was der Laser erkennt",it:"Mostra tutto ciò che rileva il laser",nl:"Alles tonen wat de laser detecteert",ca:"Veure tot el que detecta el làser"},
+  "Según la habitación":{en:"Depending on the room",pt:"Conforme a divisão",fr:"Selon la pièce",pl:"Zależnie od pomieszczenia",de:"Je nach Raum",it:"In base alla stanza",nl:"Afhankelijk van de kamer",ca:"Segons l'habitació"},
+  "Granito":{en:"Granite",pt:"Granito",fr:"Granit",pl:"Granit",de:"Granit",it:"Granito",nl:"Graniet",ca:"Granit"},
+  "Exportar la casa":{en:"Export the house",pt:"Exportar a casa",fr:"Exporter la maison",pl:"Eksportuj dom",de:"Haus exportieren",it:"Esporta la casa",nl:"Huis exporteren",ca:"Exportar la casa"},
+  "Importar una casa":{en:"Import a house",pt:"Importar uma casa",fr:"Importer une maison",pl:"Importuj dom",de:"Haus importieren",it:"Importa una casa",nl:"Huis importeren",ca:"Importar una casa"},
+  "Quitar la casa":{en:"Remove the house",pt:"Remover a casa",fr:"Retirer la maison",pl:"Usuń dom",de:"Haus entfernen",it:"Rimuovi la casa",nl:"Huis verwijderen",ca:"Treure la casa"},
+  "Subir las sillas a la mesa al limpiar":{en:"Put the chairs on the table while cleaning",pt:"Pôr as cadeiras em cima da mesa ao limpar",fr:"Mettre les chaises sur la table pendant le nettoyage",pl:"Krzesła na stole podczas sprzątania",de:"Stühle beim Reinigen auf den Tisch stellen",it:"Metti le sedie sul tavolo durante la pulizia",nl:"Stoelen op tafel zetten tijdens het schoonmaken",ca:"Pujar les cadires a la taula en netejar"},
+  "Muebles":{en:"Furniture",pt:"Móveis",fr:"Meubles",pl:"Meble",de:"Möbel",it:"Mobili",nl:"Meubels",ca:"Mobles"},
+  "Paredes":{en:"Walls",pt:"Paredes",fr:"Murs",pl:"Ściany",de:"Wände",it:"Pareti",nl:"Muren",ca:"Parets"},
+  "Añade uno de la lista. Para mover otro, tócalo primero y luego arrástralo.":{en:"Add one from the list. To move another, tap it first and then drag it.",pt:"Adiciona um da lista. Para mover outro, toca nele primeiro e depois arrasta-o.",fr:"Ajoutez-en un de la liste. Pour en déplacer un autre, touchez-le d'abord, puis faites-le glisser.",pl:"Dodaj mebel z listy. Aby przesunąć inny, najpierw go dotknij, a potem przeciągnij.",de:"Füge eines aus der Liste hinzu. Um ein anderes zu verschieben, tippe es zuerst an und ziehe es dann.",it:"Aggiungine uno dall'elenco. Per spostarne un altro, toccalo prima e poi trascinalo.",nl:"Voeg er een toe uit de lijst. Om een ander te verplaatsen, tik je het eerst aan en sleep je het daarna.",ca:"Afegeix-ne un de la llista. Per moure'n un altre, toca'l primer i després arrossega'l."},
+  "Arrastra una pared hasta donde esté de verdad. Lo que corrijas manda sobre lo que mide el robot.":{en:"Drag a wall to where it really is. Your corrections take priority over what the robot measures.",pt:"Arrasta uma parede até onde está de verdade. O que corrigires prevalece sobre o que o robô mede.",fr:"Faites glisser un mur jusqu'à sa vraie position. Vos corrections priment sur les mesures du robot.",pl:"Przeciągnij ścianę tam, gdzie naprawdę stoi. Twoje poprawki mają pierwszeństwo przed pomiarami robota.",de:"Ziehe eine Wand dorthin, wo sie wirklich steht. Deine Korrekturen haben Vorrang vor den Messungen des Roboters.",it:"Trascina una parete dove si trova davvero. Le tue correzioni prevalgono su ciò che misura il robot.",nl:"Sleep een muur naar waar die echt staat. Jouw correcties gaan voor op wat de robot meet.",ca:"Arrossega una paret fins on sigui de debò. El que corregeixis mana sobre el que mesura el robot."},
+  "Paredes, puertas y muebles en un archivo, para tener una copia o pasarlo a otro equipo.":{en:"Walls, doors and furniture in one file, to keep a copy or move it to another device.",pt:"Paredes, portas e móveis num ficheiro, para ter uma cópia ou passá-lo para outro equipamento.",fr:"Murs, portes et meubles dans un fichier, pour en garder une copie ou le transférer sur un autre appareil.",pl:"Ściany, drzwi i meble w jednym pliku, jako kopia lub do przeniesienia na inne urządzenie.",de:"Wände, Türen und Möbel in einer Datei, als Kopie oder für ein anderes Gerät.",it:"Pareti, porte e mobili in un file, per averne una copia o passarlo a un altro dispositivo.",nl:"Muren, deuren en meubels in één bestand, als kopie of voor een ander apparaat.",ca:"Parets, portes i mobles en un fitxer, per tenir-ne una còpia o passar-lo a un altre equip."},
+  "Este archivo no es una casa exportada de Clean Assistant.":{en:"This file is not a house exported from Clean Assistant.",pt:"Este ficheiro não é uma casa exportada do Clean Assistant.",fr:"Ce fichier n'est pas une maison exportée de Clean Assistant.",pl:"Ten plik nie jest domem wyeksportowanym z Clean Assistant.",de:"Diese Datei ist kein aus Clean Assistant exportiertes Haus.",it:"Questo file non è una casa esportata da Clean Assistant.",nl:"Dit bestand is geen huis dat uit Clean Assistant is geëxporteerd.",ca:"Aquest fitxer no és una casa exportada de Clean Assistant."},
+  "Se sustituirán las paredes, puertas y muebles de este mapa por los del archivo. ¿Continuar?":{en:"The walls, doors and furniture of this map will be replaced with those in the file. Continue?",pt:"As paredes, portas e móveis deste mapa serão substituídos pelos do ficheiro. Continuar?",fr:"Les murs, portes et meubles de cette carte seront remplacés par ceux du fichier. Continuer ?",pl:"Ściany, drzwi i meble tej mapy zostaną zastąpione tymi z pliku. Kontynuować?",de:"Wände, Türen und Möbel dieser Karte werden durch die aus der Datei ersetzt. Fortfahren?",it:"Le pareti, le porte e i mobili di questa mappa saranno sostituiti con quelli del file. Continuare?",nl:"De muren, deuren en meubels van deze kaart worden vervangen door die uit het bestand. Doorgaan?",ca:"Les parets, portes i mobles d'aquest mapa se substituiran pels del fitxer. Vols continuar?"},
+  "Ojo: el archivo es de otro mapa del robot; si las habitaciones no están en el mismo sitio, la casa saldrá descolocada.":{en:"Note: the file is from another robot map; if the rooms are not in the same place, the house will be misaligned.",pt:"Atenção: o ficheiro é de outro mapa do robô; se as divisões não estiverem no mesmo sítio, a casa ficará desalinhada.",fr:"Attention : le fichier vient d'une autre carte du robot ; si les pièces ne sont pas au même endroit, la maison sera décalée.",pl:"Uwaga: plik pochodzi z innej mapy robota; jeśli pomieszczenia nie są w tym samym miejscu, dom będzie przesunięty.",de:"Achtung: Die Datei stammt von einer anderen Karte des Roboters; liegen die Räume nicht an derselben Stelle, ist das Haus verschoben.",it:"Attenzione: il file è di un'altra mappa del robot; se le stanze non sono nello stesso posto, la casa risulterà spostata.",nl:"Let op: het bestand hoort bij een andere kaart van de robot; als de kamers niet op dezelfde plek liggen, staat het huis verschoven.",ca:"Compte: el fitxer és d'un altre mapa del robot; si les habitacions no són al mateix lloc, la casa sortirà descol·locada."},
+  "Casa importada":{en:"House imported",pt:"Casa importada",fr:"Maison importée",pl:"Dom zaimportowany",de:"Haus importiert",it:"Casa importata",nl:"Huis geïmporteerd",ca:"Casa importada"},
+  "¿Quitar las paredes corregidas, las puertas y los muebles de este mapa? Antes se guarda una copia en Ajustes.":{en:"Remove the corrected walls, the doors and the furniture from this map? A backup is saved in Settings first.",pt:"Remover as paredes corrigidas, as portas e os móveis deste mapa? Antes guarda-se uma cópia nas Definições.",fr:"Retirer les murs corrigés, les portes et les meubles de cette carte ? Une copie est d'abord enregistrée dans les Réglages.",pl:"Usunąć z tej mapy poprawione ściany, drzwi i meble? Najpierw w Ustawieniach zostanie zapisana kopia.",de:"Korrigierte Wände, Türen und Möbel dieser Karte entfernen? Vorher wird in den Einstellungen eine Kopie gespeichert.",it:"Rimuovere le pareti corrette, le porte e i mobili di questa mappa? Prima viene salvata una copia nelle Impostazioni.",nl:"De gecorrigeerde muren, deuren en meubels van deze kaart verwijderen? Eerst wordt in Instellingen een kopie bewaard.",ca:"Treure les parets corregides, les portes i els mobles d'aquest mapa? Abans es desa una còpia a Ajustos."},
+  "Casa vacía":{en:"House emptied",pt:"Casa vazia",fr:"Maison vidée",pl:"Dom opróżniony",de:"Haus geleert",it:"Casa svuotata",nl:"Huis leeggemaakt",ca:"Casa buida"},
+  "Este navegador no puede mostrar la casa en 3D (falta WebGL 2).":{en:"This browser cannot show the house in 3D (WebGL 2 is missing).",pt:"Este navegador não consegue mostrar a casa em 3D (falta o WebGL 2).",fr:"Ce navigateur ne peut pas afficher la maison en 3D (WebGL 2 manquant).",pl:"Ta przeglądarka nie może pokazać domu w 3D (brak WebGL 2).",de:"Dieser Browser kann das Haus nicht in 3D anzeigen (WebGL 2 fehlt).",it:"Questo browser non può mostrare la casa in 3D (manca WebGL 2).",nl:"Deze browser kan het huis niet in 3D tonen (WebGL 2 ontbreekt).",ca:"Aquest navegador no pot mostrar la casa en 3D (falta WebGL 2)."},
+  "Sin registrar":{en:"Not recorded",pt:"Por registar",fr:"Non enregistrée",pl:"Niezarejestrowane",de:"Nicht erfasst",it:"Non registrata",nl:"Niet geregistreerd",ca:"Sense registrar"},
+  "Cama":{en:"Bed",pt:"Cama",fr:"Lit",pl:"Łóżko",de:"Bett",it:"Letto",nl:"Bed",ca:"Llit"},
+  "Litera":{en:"Bunk bed",pt:"Beliche",fr:"Lits superposés",pl:"Łóżko piętrowe",de:"Etagenbett",it:"Letto a castello",nl:"Stapelbed",ca:"Llitera"},
+  "Sofá":{en:"Sofa",pt:"Sofá",fr:"Canapé",pl:"Sofa",de:"Sofa",it:"Divano",nl:"Bank",ca:"Sofà"},
+  "Silla":{en:"Chair",pt:"Cadeira",fr:"Chaise",pl:"Krzesło",de:"Stuhl",it:"Sedia",nl:"Stoel",ca:"Cadira"},
+  "Escritorio":{en:"Desk",pt:"Secretária",fr:"Bureau",pl:"Biurko",de:"Schreibtisch",it:"Scrivania",nl:"Bureau",ca:"Escriptori"},
+  "Mueble de TV":{en:"TV unit",pt:"Móvel de TV",fr:"Meuble TV",pl:"Szafka RTV",de:"TV-Möbel",it:"Mobile TV",nl:"Tv-meubel",ca:"Moble de TV"},
+  "Armario":{en:"Wardrobe",pt:"Roupeiro",fr:"Armoire",pl:"Szafa",de:"Schrank",it:"Armadio",nl:"Kast",ca:"Armari"},
+  "Estantería":{en:"Shelves",pt:"Estante",fr:"Étagère",pl:"Regał",de:"Regal",it:"Scaffale",nl:"Boekenkast",ca:"Prestatgeria"},
+  "Encimera":{en:"Worktop",pt:"Bancada",fr:"Plan de travail",pl:"Blat kuchenny",de:"Arbeitsplatte",it:"Piano di lavoro",nl:"Aanrecht",ca:"Taulell de cuina"},
+  "Nevera":{en:"Fridge",pt:"Frigorífico",fr:"Réfrigérateur",pl:"Lodówka",de:"Kühlschrank",it:"Frigorifero",nl:"Koelkast",ca:"Nevera"},
+  "Inodoro":{en:"Toilet",pt:"Sanita",fr:"WC",pl:"Toaleta",de:"Toilette",it:"WC",nl:"Toilet",ca:"Vàter"},
+  "Lavabo":{en:"Washbasin",pt:"Lavatório",fr:"Lavabo",pl:"Umywalka",de:"Waschbecken",it:"Lavandino",nl:"Wastafel",ca:"Rentamans"},
+  "Ducha":{en:"Shower",pt:"Duche",fr:"Douche",pl:"Prysznic",de:"Dusche",it:"Doccia",nl:"Douche",ca:"Dutxa"},
+  "Hornacina de obra":{en:"Built-in niche",pt:"Nicho de alvenaria",fr:"Niche maçonnée",pl:"Wnęka murowana",de:"Gemauerte Nische",it:"Nicchia in muratura",nl:"Gemetselde nis",ca:"Fornícula d'obra"},
+  "Plato de ducha":{en:"Shower tray",pt:"Base de duche",fr:"Receveur de douche",pl:"Brodzik",de:"Duschwanne",it:"Piatto doccia",nl:"Douchebak",ca:"Plat de dutxa"},
+  "Lavabo de pie":{en:"Pedestal washbasin",pt:"Lavatório de coluna",fr:"Lavabo sur colonne",pl:"Umywalka na postumencie",de:"Standwaschbecken",it:"Lavandino a colonna",nl:"Wastafel op zuil",ca:"Rentamans de peu"},
+  "Banco":{en:"Bench",pt:"Banco",fr:"Banc",pl:"Ławka",de:"Bank",it:"Panca",nl:"Bankje",ca:"Banc"},
+  "Chaise longue":{en:"Chaise longue",pt:"Chaise longue",fr:"Méridienne",pl:"Szezlong",de:"Chaiselongue",it:"Chaise longue",nl:"Chaise longue",ca:"Chaise longue"},
+  "Cama casita":{en:"House-frame bed",pt:"Cama casinha",fr:"Lit cabane",pl:"Łóżko domek",de:"Hausbett",it:"Letto a casetta",nl:"Huisbed",ca:"Llit caseta"},
+  "Cómoda":{en:"Chest of drawers",pt:"Cómoda",fr:"Commode",pl:"Komoda",de:"Kommode",it:"Cassettiera",nl:"Ladekast",ca:"Calaixera"},
+  "Estantería de cubos":{en:"Cube shelves",pt:"Estante de cubos",fr:"Étagère à cases",pl:"Regał z kostek",de:"Würfelregal",it:"Scaffale a cubi",nl:"Vakkenkast",ca:"Prestatgeria de cubs"},
+  "Silla de oficina":{en:"Office chair",pt:"Cadeira de escritório",fr:"Chaise de bureau",pl:"Krzesło biurowe",de:"Bürostuhl",it:"Sedia da ufficio",nl:"Bureaustoel",ca:"Cadira d'oficina"},
+  "Torre de horno":{en:"Oven tower",pt:"Coluna de forno",fr:"Colonne four",pl:"Słupek z piekarnikiem",de:"Backofen-Hochschrank",it:"Colonna forno",nl:"Ovenkast",ca:"Columna de forn"},
+  "Bañera":{en:"Bathtub",pt:"Banheira",fr:"Baignoire",pl:"Wanna",de:"Badewanne",it:"Vasca",nl:"Badkuip",ca:"Banyera"},
+  "Zapatero":{en:"Shoe cabinet",pt:"Sapateira",fr:"Meuble à chaussures",pl:"Szafka na buty",de:"Schuhschrank",it:"Scarpiera",nl:"Schoenenkast",ca:"Sabater"},
+  "Máquina recreativa":{en:"Arcade machine",pt:"Máquina arcade",fr:"Borne d'arcade",pl:"Automat do gier",de:"Spielautomat",it:"Cabinato arcade",nl:"Arcadekast",ca:"Màquina recreativa"},
+  "Árbol de Navidad":{en:"Christmas tree",pt:"Árvore de Natal",fr:"Sapin de Noël",pl:"Choinka",de:"Weihnachtsbaum",it:"Albero di Natale",nl:"Kerstboom",ca:"Arbre de Nadal"},
+  "Rascador de gato":{en:"Cat tree",pt:"Arranhador para gatos",fr:"Arbre à chat",pl:"Drapak dla kota",de:"Kratzbaum",it:"Tiragraffi",nl:"Krabpaal",ca:"Rascador de gat"},
+  "Planta":{en:"Plant",pt:"Planta",fr:"Plante",pl:"Roślina",de:"Pflanze",it:"Pianta",nl:"Plant",ca:"Planta"},
+  "Nombres de las habitaciones":{en:"Room names",pt:"Nomes das divisões",fr:"Noms des pièces",pl:"Nazwy pomieszczeń",de:"Raumnamen",it:"Nomi delle stanze",nl:"Kamernamen",ca:"Noms de les habitacions"},
+  "Base de vaciado":{en:"Auto-empty base",pt:"Base de esvaziamento",fr:"Station de vidage",pl:"Stacja opróżniania",de:"Absaugstation",it:"Base di svuotamento",nl:"Leegstation",ca:"Base de buidatge"},
+  "Consumibles y batería":{en:"Consumables and battery",pt:"Consumíveis e bateria",fr:"Consommables et batterie",pl:"Materiały eksploatacyjne i bateria",de:"Verbrauchsteile und Akku",it:"Materiali di consumo e batteria",nl:"Verbruiksartikelen en accu",ca:"Consumibles i bateria"},
+  "Aspecto e idioma":{en:"Appearance and language",pt:"Aspeto e idioma",fr:"Apparence et langue",pl:"Wygląd i język",de:"Darstellung und Sprache",it:"Aspetto e lingua",nl:"Weergave en taal",ca:"Aspecte i idioma"},
+  "Tema claro u oscuro":{en:"Light or dark theme",pt:"Tema claro ou escuro",fr:"Thème clair ou sombre",pl:"Motyw jasny lub ciemny",de:"Helles oder dunkles Design",it:"Tema chiaro o scuro",nl:"Licht of donker thema",ca:"Tema clar o fosc"},
+  "Conexión, copias y diagnóstico":{en:"Connection, backups and diagnostics",pt:"Ligação, cópias e diagnóstico",fr:"Connexion, sauvegardes et diagnostic",pl:"Połączenie, kopie i diagnostyka",de:"Verbindung, Sicherungen und Diagnose",it:"Connessione, backup e diagnostica",nl:"Verbinding, back-ups en diagnose",ca:"Connexió, còpies i diagnòstic"},
+  "Ver la casa en 3D":{en:"View the house in 3D",pt:"Ver a casa em 3D",fr:"Voir la maison en 3D",pl:"Pokaż dom w 3D",de:"Haus in 3D ansehen",it:"Vedi la casa in 3D",nl:"Het huis in 3D bekijken",ca:"Veure la casa en 3D"},
+  "Cambiar cómo limpia":{en:"Change how it cleans",pt:"Mudar como limpa",fr:"Changer le mode de nettoyage",pl:"Zmień sposób sprzątania",de:"Reinigungsart ändern",it:"Cambia come pulisce",nl:"Wijzigen hoe hij schoonmaakt",ca:"Canviar com neteja"},
+  "Cerrar":{en:"Close",pt:"Fechar",fr:"Fermer",pl:"Zamknij",de:"Schließen",it:"Chiudi",nl:"Sluiten",ca:"Tancar"},
+  "No se pudo abrir la vista en 3D.":{en:"Could not open the 3D view.",pt:"Não foi possível abrir a vista em 3D.",fr:"Impossible d'ouvrir la vue 3D.",pl:"Nie udało się otworzyć widoku 3D.",de:"Die 3D-Ansicht konnte nicht geöffnet werden.",it:"Impossibile aprire la vista 3D.",nl:"De 3D-weergave kon niet worden geopend.",ca:"No s'ha pogut obrir la vista en 3D."},
   // — v0.39: zona al momento, lo que toca, copias y diagnóstico —
   "¿Guardar el mapa nuevo? Pasa a ser el activo, sin los nombres de habitación, zonas ni horarios del que tenías (que se conserva en la lista). Si la casa no ha cambiado y el robot solo se ha desorientado, cancela y pulsa «Descartar».":{en:"Save the new map? It becomes the active one, without the room names, zones or schedules of your current map (which stays in the list). If your home hasn't changed and the robot just got lost, cancel and press \"Discard\".",pt:"Guardar o mapa novo? Passa a ser o ativo, sem os nomes das divisões, zonas nem horários do que tinha (que fica na lista). Se a casa não mudou e o robô apenas se desorientou, cancele e prima «Descartar».",fr:"Enregistrer la nouvelle carte ? Elle devient la carte active, sans les noms de pièces, zones ni horaires de l’ancienne (qui reste dans la liste). Si le logement n’a pas changé et que le robot s’est simplement perdu, annulez et appuyez sur « Ignorer ».",pl:"Zapisać nową mapę? Stanie się aktywna, bez nazw pomieszczeń, stref i harmonogramów dotychczasowej (która zostanie na liście). Jeśli mieszkanie się nie zmieniło, a robot tylko się zgubił, anuluj i naciśnij „Odrzuć”.",de:"Neue Karte speichern? Sie wird aktiv, ohne die Raumnamen, Zonen und Zeitpläne der bisherigen Karte (die in der Liste bleibt). Wenn sich die Wohnung nicht geändert hat und der Roboter nur die Orientierung verloren hat, brich ab und drücke „Verwerfen“.",it:"Salvare la nuova mappa? Diventa quella attiva, senza i nomi delle stanze, le zone e le programmazioni di quella attuale (che resta nell'elenco). Se la casa non è cambiata e il robot si è solo disorientato, annulla e premi «Scarta».",nl:"Nieuwe kaart opslaan? Die wordt actief, zonder de kamernamen, zones en schema's van je huidige kaart (die in de lijst blijft). Is je huis niet veranderd en was de robot alleen de weg kwijt, annuleer dan en druk op ‘Verwerpen’.",ca:"Desar el mapa nou? Passa a ser l'actiu, sense els noms d'habitació, zones ni horaris del que tenies (que es conserva a la llista). Si la casa no ha canviat i el robot només s'ha desorientat, cancel·la i prem «Descarta»."},
   "¿Guardar el mapa nuevo?":{en:"Save the new map?",pt:"Guardar o mapa novo?",fr:"Enregistrer la nouvelle carte ?",pl:"Zapisać nową mapę?",de:"Neue Karte speichern?",it:"Salvare la nuova mappa?",nl:"Nieuwe kaart opslaan?",ca:"Desar el mapa nou?"},
@@ -1294,6 +1366,7 @@ try{ if(localStorage.getItem('ca_view3d')!=='0') document.body.classList.add('h3
           now:{c:'--accent',l:'Zona a limpiar'}};   // limpiar ya, sin guardarla
   // orientación de la VISTA del mapa (no afecta a las coords que van al robot).
   // flip=1 por defecto: el mapa del Conga sale en espejo respecto a la casa real.
+  var TRAIL_ASK=false, LAST_W=null, LAST_ROOMS='';
   var VIEW={rot:0,flip:1}, LAST_BBOX=null;
   // zoom/desplazamiento del mapa (transform CSS del wrapper; evtCell lo compensa vía getBoundingClientRect)
   var ZOOM={s:1,tx:0,ty:0};
@@ -1401,7 +1474,7 @@ try{ if(localStorage.getItem('ca_view3d')!=='0') document.body.classList.add('h3
     if(on===H3D_ON) return; H3D_ON=on;
     try{ localStorage.setItem('ca_view3d',on?'1':'0'); }catch(e){}
     document.getElementById('view3d').setAttribute('aria-pressed',on?'true':'false');
-    if(!on){ if(H3D)H3D.cierra(); document.body.classList.remove('v3d'); document.getElementById('house3d').hidden=true; return; }
+    if(!on){ if(H3D)H3D.cierra(); document.body.classList.remove('v3d'); document.getElementById('house3d').hidden=true; renderRealMap(); startRbt(); return; }
     load3d().then(function(){ if(!H3D_ON)return; document.body.classList.add('v3d'); document.body.classList.remove('h3wait'); document.getElementById('house3d').hidden=false; H3D.abre(); })
       .catch(function(){ set3d(false); uiAlert(t('No se pudo abrir la vista en 3D.')); });
   }
@@ -1838,7 +1911,11 @@ try{ if(localStorage.getItem('ca_view3d')!=='0') document.body.classList.add('h3
       buildChips();          // ya con CELLS: recalcula los m² por habitación y el total de la casa
       renderRealMap();
       var bb=(m.bbox||[]).join(',');       // salto solo si cambia la caja; si no, desliza
-      setRobotTarget(m.robot, bb!==LAST_BBOX); LAST_BBOX=bb;
+      // si solo ha crecido el mapa, las celdas cambian de origen: se pasa lo que hay en pantalla al nuevo, sin saltos
+      var w0=LAST_W, w1=m.world; LAST_W=w1&&m.bbox?{x:w1.min_x,y:w1.min_y,res:w1.res,bx:m.bbox[0],by:m.bbox[1],id:HOUSE_MAPS.active}:null;
+      var sig=bb===LAST_BBOX||(!!LAST_W&&!!w0&&w0.res===LAST_W.res&&w0.id===LAST_W.id);
+      if(sig&&bb!==LAST_BBOX) shiftRbt((w0.x-LAST_W.x)/LAST_W.res+w0.bx-LAST_W.bx,(w0.y-LAST_W.y)/LAST_W.res+w0.by-LAST_W.by);
+      setRobotTarget(m.robot, !sig); LAST_BBOX=bb;
     }
     syncSel(); h3d('map');
     // ocultar el loader de cambio de mapa cuando ya ha llegado el mapa NUEVO (celdas
@@ -1846,7 +1923,8 @@ try{ if(localStorage.getItem('ca_view3d')!=='0') document.body.classList.add('h3
     if(_loaderOn && (m.no_map || m.sample || (m.cells_b64 && m.cells_b64!==_loaderPrevCells))) hideMapLoader();
     if(typeof renderSchedules==='function') renderSchedules();
     if(typeof renderFloors==='function') renderFloors();
-    if(typeof loadSuggested==='function') loadSuggested();   // sugerencias según el mapa/suelo
+    var rs=JSON.stringify(ROOMS.map(function(r){return [r.id,r.name,r.material,r.type,r.named];}));
+    if(rs!==LAST_ROOMS&&typeof loadSuggested==='function') loadSuggested(); LAST_ROOMS=rs;   // sugerencias según el mapa/suelo
   }
   function _hex(c){ c=(c||'').trim();
     if(c[0]==='#'){ if(c.length===4)c='#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];
@@ -1864,7 +1942,7 @@ try{ if(localStorage.getItem('ca_view3d')!=='0') document.body.classList.add('h3
   function zoneSig(){ return JSON.stringify([(st&&st.zone_now)||0,(st&&st.points_now)||0]); }
   var ZONE_SHOWN='';                // zona en marcha ya pintada en el mapa
   function renderRealMap(){
-    if(!MAP||MAP.sample||!CELLS)return;
+    if(!MAP||MAP.sample||!CELLS||document.body.classList.contains('v3d'))return;   // en 3D está oculto: se dibuja al volver (set3d)
     // escala por densidad de pantalla (retina): más píxeles reales -> texto nítido, no pixelado
     var DPR=Math.min(2.5,window.devicePixelRatio||1);
     var w=MAP.bbox[2], h=MAP.bbox[3], vd=vdims(), scale=Math.min(8,Math.max(2,Math.ceil(560*DPR/vd.w)));
@@ -2060,10 +2138,22 @@ try{ if(localStorage.getItem('ca_view3d')!=='0') document.body.classList.add('h3
       var gap=now-RBT_LAST_T;
       // (a veces llegan dos seguidas, posición y camino: no por eso tiene que correr)
       if(gap<=20000) RBT_GAP=Math.max(gap,RBT_GAP*0.7);
-      RBT_DUR=Math.max(400,RBT_GAP||1500);
+      // se llega antes de que toque el dato siguiente: deslizar el intervalo entero lo pintaba siempre un dato por detrás
+      RBT_DUR=Math.min(900,Math.max(300,(RBT_GAP||1000)*0.8));
       RBT_LAST_T=now;
     }
     startRbt();
+  }
+  function shiftRbt(dx,dy){
+    [RBT,RBT_T,RBT_FROM].forEach(function(p){ if(p){ p.x=Math.round((p.x+dx)*1e4)/1e4; p.y=Math.round((p.y+dy)*1e4)/1e4; } });
+    if(RBT_WAY) RBT_WAY=RBT_WAY.map(function(p){ return [p[0]+dx,p[1]+dy]; });
+  }
+  // recorrido: el servidor manda solo los puntos nuevos (add, a partir de from) o, si ha cambiado, entero
+  function mergeTrail(m){
+    if(m.trail) TRAIL=m.trail;
+    else if(m.add&&m.from<=TRAIL.length) TRAIL=TRAIL.slice(0,m.from).concat(m.add);
+    else if(m.add&&!TRAIL_ASK){ TRAIL_ASK=true;      // falta un trozo (se cargó el mapa entre dos envíos): se pide entero
+      fetch(BASE+'api/map').then(function(r){return r.json();}).then(function(x){ if((x.trail||[]).length>TRAIL.length)TRAIL=x.trail; }).catch(function(){}).then(function(){ TRAIL_ASK=false; }); }
   }
   function startRbt(){ if(rbtRAF||!MAP||MAP.sample) return; rbtRAF=requestAnimationFrame(tickRbt); }
   function tickRbt(){
@@ -2075,8 +2165,10 @@ try{ if(localStorage.getItem('ca_view3d')!=='0') document.body.classList.add('h3
       RBT.x=wp.x; RBT.y=wp.y; RBT_PASS=wp.passed;
       if(frac<1) moving=true; else { RBT.x=RBT_T.x; RBT.y=RBT_T.y; RBT_FROM=null; RBT_WAY=null; RBT_CUT=null; }   // asentado: no vuelve a interpolar hasta el proximo dato real
     }
-    drawRobot(); h3d('robot');
-    if(moving||document.body.classList.contains('cleaning')) startRbt();
+    var en3d=document.body.classList.contains('v3d');
+    if(!en3d) drawRobot();
+    h3d('robot');
+    if(moving||(!en3d&&document.body.classList.contains('cleaning'))) startRbt();   // en 3D no hay anillo que animar
   }
   function trailShown(){ return RBT_CUT==null?TRAIL.length:Math.min(TRAIL.length,RBT_CUT+RBT_PASS); }
   function drawRobot(){
@@ -3076,7 +3168,7 @@ try{ if(localStorage.getItem('ca_view3d')!=='0') document.body.classList.add('h3
         if(!wov.hidden){ if(robotBusyMapping())wov.hidden=true; else updateWizConn(); }
         updateNetConn();}
       else if(m.type==='map'){applyMap(m.map);}
-      else if(m.type==='pose'){ if(MAP&&!MAP.sample){ MAP.robot=m.pose; if(m.trail)TRAIL=m.trail; setRobotTarget(m.pose,false); } }
+      else if(m.type==='pose'){ if(MAP&&!MAP.sample){ MAP.robot=m.pose; mergeTrail(m); setRobotTarget(m.pose,false); } }
       else if(m.type==='view'){ VIEW=m.view||{rot:0,flip:0}; applyViewBtns(); if(MAP&&!MAP.sample)renderRealMap(); }
       else if(m.type==='zones'){ZONES=m.zones||[];renderZones();if(MAP&&!MAP.sample)renderRealMap();}
       else if(m.type==='house'){h3d('house',m);}
