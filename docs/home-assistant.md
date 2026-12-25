@@ -104,6 +104,30 @@ the dock and the path. Map cards that accept manual calibration points can use t
 
 ---
 
+### The house in 3D
+
+If you have set up the 3D house in Clean Assistant, the same view is available as a card: walls,
+furniture, the robot live and its whole trail. It reads what Clean Assistant publishes over MQTT, so
+it also works in the companion app and away from home without opening Clean Assistant.
+
+1. Save `http://<clean-assistant>:8000/ha-card.js` in Home Assistant's `config/www` folder as
+   `clean-assistant-house.js` (do it again after updating Clean Assistant).
+2. **Settings > Dashboards > Resources**: add `/local/clean-assistant-house.js` as a JavaScript module.
+3. Add the card:
+
+```yaml
+type: custom:clean-assistant-house
+house: sensor.conga_house_3d      # entity ids depend on the language: check yours
+path: sensor.conga_path
+pose: sensor.conga_position
+vacuum: vacuum.conga
+rooms:                            # optional: tapping a room offers to clean it
+  10: button.conga_clean_kitchen
+```
+
+The house and the trail are long attributes and change often while cleaning: exclude the `house`,
+`path` and `pose` entities from the recorder.
+
 ## 3. Voice commands (Assist)
 
 **Built in:** Home Assistant already understands commands like *"start the vacuum"* or

@@ -21,7 +21,7 @@ from contextlib import asynccontextmanager
 from functools import partial
 from pathlib import Path
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, Response, WebSocket, WebSocketDisconnect
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.gzip import GZipMiddleware
 
@@ -595,6 +595,7 @@ ctx.mqtt.prefs.update(ctx.loaded_clean_prefs)                # restaura fan/wate
                                                        # quedan los DEFAULT_* / "Auto" de siempre)
 # `robot` y `mqtt` quedan también como nombres del módulo, por compatibilidad: son los mismos
 # objetos que ctx.robot y ctx.mqtt (no reasignarlos: cambia sus atributos o crea otro contexto).
+ctx.mqtt.house_provider = lambda: (_active_map(), ctx.houses.get(_active_map()))
 mqtt = ctx.mqtt
 
 
@@ -876,6 +877,7 @@ async def broadcast_map():
     if not ctx.robot.map and not getattr(ctx.robot, "map_empty", False):
         return
     _remember_rooms()                          # cachea los nombres de habitación de este mapa
+    ctx.mqtt.publish_house()                       # la casa en 3D, si ha cambiado
     ctx.mqtt.publish_map(force=True)               # geometría del mapa por MQTT (cambió el mapa)
     ctx.mqtt.publish_map_image()                   # y como imagen (solo si cambió de verdad)
     msg = json.dumps({"type": "map", "map": _view_map()})
@@ -929,6 +931,7 @@ async def broadcast_zones():
 
 
 async def broadcast_house():
+    ctx.mqtt.publish_house()
     msg = json.dumps({"type": "house", "mapid": _active_map(), "house": ctx.houses.get(_active_map())})
     for ws in list(clients):
         try:
@@ -2537,6 +2540,13 @@ class _Static(StaticFiles):
         r = super().file_response(*args, **kwargs)
         r.headers["Cache-Control"] = "no-cache"
         return r
+
+
+@app.get("/ha-card.js")
+def ha_card():
+    """La tarjeta de Home Assistant con la casa en 3D, en un solo archivo (docs/home-assistant.md)."""
+    js = "\n".join((STATIC / "house3d" / f).read_text("utf-8") for f in ("plano.js", "casa3d.js", "card.js"))
+    return Response(js, media_type="text/javascript; charset=utf-8", headers={"Cache-Control": "no-cache"})
 
 
 app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=5)   # la página pasa de 380 KB a unos 120
