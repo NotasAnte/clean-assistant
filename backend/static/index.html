@@ -2184,7 +2184,8 @@ try{ if(localStorage.getItem('ca_view3d')!=='0') document.body.classList.add('h3
       // mientras el icono se mueve, la línea llega hasta él; el resto del camino aparece según avanza
       var tn=trailShown();
       for(var ti=0;ti<tn;ti++){ var tc=worldToCell(TRAIL[ti][0],TRAIL[ti][1]), tv=s2v(tc[0],tc[1]);
-        if(ti)ctx.lineTo(tv[0]*SCALE,tv[1]*SCALE); else ctx.moveTo(tv[0]*SCALE,tv[1]*SCALE); }
+        // más de 1 m sin noticias del robot: no se sabe por dónde fue, no se une
+        if(ti&&Math.hypot(TRAIL[ti][0]-TRAIL[ti-1][0],TRAIL[ti][1]-TRAIL[ti-1][1])<1)ctx.lineTo(tv[0]*SCALE,tv[1]*SCALE); else ctx.moveTo(tv[0]*SCALE,tv[1]*SCALE); }
       if(RBT_CUT!=null&&tn&&RBT){ var th=s2v(RBT.x,RBT.y); ctx.lineTo(th[0]*SCALE,th[1]*SCALE); }
       ctx.stroke(); ctx.globalAlpha=1; ctx.restore();
     }
