@@ -469,7 +469,9 @@
           <button class="btn zadd" data-kind="nogo" style="background:var(--critical);box-shadow:none">+ Prohibida</button>
           <button class="btn zadd nolegacy" data-kind="nomop" style="background:var(--water);box-shadow:none">+ Sin fregona</button>
           <button class="btn zadd nolegacy" data-kind="clean2">+ Limpieza x2</button>
+          <button class="btn zadd onlylegacy" data-kind="clean">+ Al terminar la casa</button>
         </div>
+        <p class="hint onlylegacy" style="opacity:.65;font-size:11.5px;margin:8px 0 0">Al terminar la casa: después de limpiar todas las habitaciones, el robot sale también a por esas zonas. Sirve para los sitios que no tiene registrados como habitación.</p>
 
         <div class="phead" style="margin-top:18px">Editar habitaciones</div>
         <p class="hint" id="roomEditHint" style="opacity:.65;font-size:11.5px;margin:0 0 6px">Une dos habitaciones en una, o separa una dibujando una línea de corte sobre el mapa.</p>
@@ -813,6 +815,9 @@
   "Aún no hay zonas.":{en:"No zones yet.",pt:"Ainda não há zonas.",fr:"Aucune zone pour l’instant.",pl:"Brak stref.",de:"Noch keine Zonen.",it:"Ancora nessuna zona.",nl:"Nog geen zones.",ca:"Encara no hi ha zones."},
   "+ Prohibida":{en:"+ No-go",pt:"+ Proibida",fr:"+ Interdite",pl:"+ Zakazana",de:"+ Sperrzone",it:"+ Vietata",nl:"+ Verboden",ca:"+ Prohibida"},
   "+ Sin fregona":{en:"+ No-mop",pt:"+ Sem mopa",fr:"+ Sans serpillière",pl:"+ Bez mopa",de:"+ Ohne Wischen",it:"+ Senza lavaggio",nl:"+ Zonder dweilen",ca:"+ Sense fregona"},
+  "+ Al terminar la casa":{en:"+ After whole home",pt:"+ No fim da casa",fr:"+ Après toute la maison",pl:"+ Po całym domu",de:"+ Nach dem ganzen Haus",it:"+ Dopo tutta la casa",nl:"+ Na het hele huis",ca:"+ En acabar la casa"},
+  "Al terminar la casa":{en:"After whole home",pt:"No fim da casa",fr:"Après toute la maison",pl:"Po całym domu",de:"Nach dem ganzen Haus",it:"Dopo tutta la casa",nl:"Na het hele huis",ca:"En acabar la casa"},
+  "Al terminar la casa: después de limpiar todas las habitaciones, el robot sale también a por esas zonas. Sirve para los sitios que no tiene registrados como habitación.":{en:"After whole home: once all rooms are clean, the robot also goes out to clean these zones. Useful for places it hasn't registered as a room.",pt:"No fim da casa: depois de limpar todas as divisões, o robô sai também para limpar essas zonas. Útil para os sítios que não tem registados como divisão.",fr:"Après toute la maison : une fois toutes les pièces nettoyées, le robot repart nettoyer ces zones. Utile pour les endroits qu’il n’a pas enregistrés comme pièce.",pl:"Po całym domu: po posprzątaniu wszystkich pokoi robot rusza też do tych stref. Przydatne w miejscach, których nie zapisał jako pokój.",de:"Nach dem ganzen Haus: Wenn alle Räume sauber sind, reinigt der Roboter auch diese Zonen. Nützlich für Stellen, die er nicht als Raum gespeichert hat.",it:"Dopo tutta la casa: pulite tutte le stanze, il robot riparte per pulire anche queste zone. Utile per i punti che non ha registrato come stanza.",nl:"Na het hele huis: als alle kamers schoon zijn, maakt de robot ook deze zones schoon. Handig voor plekken die hij niet als kamer heeft opgeslagen.",ca:"En acabar la casa: després de netejar totes les habitacions, el robot surt també a netejar aquestes zones. Serveix per als llocs que no té registrats com a habitació."},
   "+ Limpieza x2":{en:"+ Clean x2",pt:"+ Limpeza x2",fr:"+ Nettoyage x2",pl:"+ Sprzątanie x2",de:"+ Reinigung x2",it:"+ Pulizia x2",nl:"+ Schoonmaak x2",ca:"+ Neteja x2"},
   "Prohibida":{en:"No-go",pt:"Proibida",fr:"Interdite",pl:"Zakazana",de:"Sperrzone",it:"Vietata",nl:"Verboden",ca:"Prohibida"},
   "Sin fregona":{en:"No-mop",pt:"Sem mopa",fr:"Sans serpillière",pl:"Bez mopa",de:"Ohne Wischen",it:"Senza lavaggio",nl:"Zonder dweilen",ca:"Sense fregona"},
@@ -2987,7 +2992,7 @@
     if(sub&&info.model) sub.textContent=info.model+' · '+t(info.mode==='cloud'?'control cloud + local':'control local');
     var ver=document.getElementById('appVer');
     if(ver&&info.version) ver.textContent='v'+info.version;
-    if(info.backend==='legacy') document.body.classList.add('legacy');   // Conga 3xxx/4xxx
+    if(info.backend==='legacy'){ document.body.classList.add('legacy'); ZK.clean.l='Al terminar la casa'; }   // Conga 3xxx/4xxx
     if(info.backend==='robeye'){ document.body.classList.add('legacy','robeye'); renderRobotOrders(); }   // Rowenta X-plorer (API local)
     if(info.backend==='tuya') document.body.classList.add('legacy','tuya');   // Congas sobre Tuya (8290…), sin mapa
     // El botón de succión "Off" (seg[data-cmd=fan]) es un apagado real SOLO en el backend nuevo.
