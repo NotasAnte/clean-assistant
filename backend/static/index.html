@@ -2992,7 +2992,7 @@
     if(sub&&info.model) sub.textContent=info.model+' · '+t(info.mode==='cloud'?'control cloud + local':'control local');
     var ver=document.getElementById('appVer');
     if(ver&&info.version) ver.textContent='v'+info.version;
-    if(info.backend==='legacy'){ document.body.classList.add('legacy'); ZK.clean.l='Al terminar la casa'; }   // Conga 3xxx/4xxx
+    if(info.backend==='legacy'){ document.body.classList.add('legacy'); ZK.clean.l='Al terminar la casa'; renderZones(); }   // Conga 3xxx/4xxx
     if(info.backend==='robeye'){ document.body.classList.add('legacy','robeye'); renderRobotOrders(); }   // Rowenta X-plorer (API local)
     if(info.backend==='tuya') document.body.classList.add('legacy','tuya');   // Congas sobre Tuya (8290…), sin mapa
     // El botón de succión "Off" (seg[data-cmd=fan]) es un apagado real SOLO en el backend nuevo.
