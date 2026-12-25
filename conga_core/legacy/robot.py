@@ -185,6 +185,8 @@ class LegacyRobot:
         self._last_zones = None
         self._last_map = None          # (id, sin guardar, habitaciones): puede cambiar sin que cambie la rejilla
         self._map_answered = None      # cuándo se envió guardar/descartar (ver SAVE_ECHO_S)
+        self.whole_clean = None        # limpieza de toda la casa en curso (app.py la sigue para rematar con las zonas guardadas)
+        self.twice_provider = None     # callable -> bool: doble pasada elegida, para la limpieza completa
         self._trail_last = None
         self._trail_map = None
         self._diag = {"quiet": 0, "info": 0, "orders": 0}
@@ -237,6 +239,10 @@ class LegacyRobot:
     def command(self, control: dict) -> dict:
         """Traduce un `control` de la gen. nueva al opcode legacy equivalente."""
         c = control.get("control")
+        if (c in ("setRoomClean", "set_direct", "legacy_goto", "legacy_reset_map")
+                or (c == "set_area" and control.get("area_type") == 3)
+                or (c == "set_mode" and control.get("type") == 3 and control.get("value"))):
+            self.whole_clean = None                        # otra limpieza, o a la base: ya no hay nada que rematar
         if c == "set_mode":
             typ, val = control.get("type"), control.get("value")
             if typ == 3:                                   # volver a la base / cancelarlo
@@ -388,6 +394,7 @@ class LegacyRobot:
         tras limpiar habitaciones ese plan solo tiene esas activadas: el robot repetía la última
         (captura de @mactron254, #12). Se reactivan todas antes de arrancar."""
         L, head = self._lmap, self._lmap.get("head")
+        self._send_twice()
         if head and L.get("rooms"):
             mid = head["map_head_id"]
             self._send_recv("DEVICE_MAPID_SET_PLAN_PARAMS_REQ",
@@ -396,6 +403,12 @@ class LegacyRobot:
             self._send_recv("DEVICE_MAPID_SELECT_MAP_PLAN_REQ", {1: mid, 2: ROOM_PLAN_ID, 3: 1},
                             "DEVICE_MAPID_SELECT_MAP_PLAN_RSP")
         self._auto_clean(CTRL_START)
+        self.whole_clean = {"ts": time.time()}
+
+    def _send_twice(self):
+        """Doble pasada elegida en CA: el robot usa la última que se le mandó, que puede ser otra."""
+        if self.twice_provider:
+            self._send("USER_SET_DEVICE_CLEANPREFERENCE_REQ", {2: bool(self.twice_provider())})
 
     def _plan_rooms_req(self, mid: int, enable, names: dict | None = None) -> dict:
         """DEVICE_MAPID_SET_PLAN_PARAMS_REQ del plan de habitaciones (mismo mensaje que manda
@@ -464,6 +477,7 @@ class LegacyRobot:
             self._send_recv("DEVICE_MAPID_GET_GLOBAL_INFO_REQ", {1: 0x78FF | 0x100},
                             "DEVICE_MAPID_GET_GLOBAL_INFO_RSP")
             self._wait_for(lambda: self.state.work_mode in _ZONE_MODES, 5.0)
+        self._send_twice()
         areas = [(random.randint(1, 65535), pts) for pts in zones]
         self._send_recv("DEVICE_MAPID_SET_AREA_CLEAN_INFO_REQ", self._area_info(mid, 0, areas),
                         "DEVICE_MAPID_SET_AREA_CLEAN_INFO_RSP")
@@ -650,6 +664,8 @@ class LegacyRobot:
             op = OP_SPIRAL
         else:
             op = None
+        if starting and op is not None:
+            self.whole_clean = None
         if op is None:
             if ctrl == CTRL_START and starting and self.state.state not in ("paused", "cleaning"):
                 return self._in_background(self._clean_all)

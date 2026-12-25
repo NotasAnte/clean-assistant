@@ -8,6 +8,7 @@ Arrancar:  uvicorn backend.app:app --reload
 """
 from __future__ import annotations
 import asyncio
+import base64
 import datetime
 import json
 import math
@@ -672,6 +673,8 @@ ctx.mqtt.prefs.update(ctx.loaded_clean_prefs)                # restaura fan/wate
 # `robot` y `mqtt` quedan también como nombres del módulo, por compatibilidad: son los mismos
 # objetos que ctx.robot y ctx.mqtt (no reasignarlos: cambia sus atributos o crea otro contexto).
 mqtt = ctx.mqtt
+if LEGACY:
+    ctx.robot.twice_provider = lambda: ctx.mqtt.prefs.get("twice")
 
 
 def _state_dict():
@@ -723,6 +726,58 @@ def _restore_areas_step():
         if not LEGACY and _has_clean_zones():
             _send_zone_group("cleaning")
             print("[zonas] zonas de limpieza guardadas reenviadas tras limpiar una zona suelta")
+
+
+AFTER_ALL_WAIT_S = 30        # en la base antes de salir a por las zonas: que el robot cierre la limpieza
+AFTER_ALL_BATTERY = 30       # con menos batería no sale
+AFTER_ALL_DONE = 0.6         # parte de la casa que tiene que haber limpiado para darla por terminada
+
+
+def _rooms_area() -> float:
+    """m² de las habitaciones del mapa actual."""
+    m = getattr(ctx.robot, "map", None) or {}
+    cells = base64.b64decode(m.get("cells_b64") or "")
+    ids = {r["id"] for r in m.get("rooms") or [] if r.get("named", True)}
+    ids |= {i + cmap.CLEANED_OFFSET for i in ids}
+    return sum(cells.count(i) for i in ids if 0 < i < 255) * (m.get("world") or {}).get("res", 0.05) ** 2
+
+
+def _after_all_step():
+    """Gen. legacy: «toda la casa» solo limpia las habitaciones que el robot tiene registradas. Al volver
+    a la base se limpian también las zonas guardadas de tipo «clean» (p. ej. un baño que el robot ve
+    pero no registra). No sale si se le mandó a la base, si dejó la casa a medias o con poca batería."""
+    w = getattr(ctx.robot, "whole_clean", None)
+    if not LEGACY or not w:
+        return
+    st, now = ctx.robot.state, time.time()
+    if st.state != "docked":
+        w["docked"] = None
+        if st.state in ("cleaning", "paused", "returning"):
+            w["started"] = True
+            w["area"] = max(w.get("area", 0), float(st.area or 0))
+        return
+    if not w.get("started"):
+        if now - w["ts"] > ZONE_START_S:
+            ctx.robot.whole_clean = None
+        return
+    w["docked"] = w.get("docked") or now
+    if now - w["docked"] < AFTER_ALL_WAIT_S:
+        return
+    ctx.robot.whole_clean = None
+    zones = [z for z in ctx.zones.for_map(_active_map()) if z["kind"] == "clean"]
+    if not zones:
+        return
+    if (st.battery or 0) < AFTER_ALL_BATTERY or w.get("area", 0) < AFTER_ALL_DONE * _rooms_area():
+        print(f"[zonas] sin rematar: batería {st.battery} %, {w.get('area', 0)} m² limpiados")
+        return
+    print(f"[zonas] casa terminada: a por {len(zones)} zona(s) guardada(s)")
+    r = ctx.robot.command(cmd.set_area(
+        [{"points": z["points"], "name": "", "id": z["id"]} for z in zones], _map_head_id(), top_area_type=3))
+    if isinstance(r, dict) and r.get("ok") is False:
+        print(f"[zonas] no se pudo: {r.get('error')}")
+        return
+    ctx.clean_trigger["ts"], ctx.clean_trigger["rooms"] = now, []
+    ctx.zone_clean = {"ts": now, "started": False, "kind": "clean_zone", "points": zones[0]["points"]}
 
 
 def _send_zone_group(group: str):
@@ -1169,6 +1224,7 @@ async def _loop():
             await _step("horarios", _run_due_schedules_legacy)
         await _step("copias", _backup_step)
         await _step("zonas", _restore_areas_step)
+        await _step("remate", _after_all_step)
 
 
 async def _run_due_schedules_legacy():
