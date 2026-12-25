@@ -108,6 +108,30 @@ pueden usarlos.
 
 ---
 
+### La casa en 3D
+
+Si has montado la casa en 3D en Clean Assistant, la misma vista está disponible como tarjeta: paredes,
+muebles, el robot en directo y todo su recorrido. Lee lo que Clean Assistant publica por MQTT, así que
+funciona también en la app del móvil y fuera de casa sin abrir Clean Assistant.
+
+1. Guarda `http://<clean-assistant>:8000/ha-card.js` en la carpeta `config/www` de Home Assistant como
+   `clean-assistant-house.js` (repítelo al actualizar Clean Assistant).
+2. **Ajustes > Paneles de control > Recursos**: añade `/local/clean-assistant-house.js` como módulo JavaScript.
+3. Añade la tarjeta:
+
+```yaml
+type: custom:clean-assistant-house
+house: sensor.conga_casa_3d       # los identificadores dependen del idioma: comprueba los tuyos
+path: sensor.conga_recorrido
+pose: sensor.conga_posicion
+vacuum: vacuum.conga
+rooms:                            # opcional: al tocar una habitación ofrece limpiarla
+  10: button.conga_limpiar_cocina
+```
+
+La casa y el recorrido son atributos largos y cambian a menudo mientras limpia: excluye del recorder las
+entidades de `house`, `path` y `pose`.
+
 ## 3. Órdenes de voz (Assist)
 
 **De serie:** Home Assistant ya entiende órdenes como *«inicia la aspiradora»* o *«manda la

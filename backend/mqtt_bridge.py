@@ -10,10 +10,13 @@ Se activa solo si `MQTT_HOST` está definido (en `.env` o entorno). Si no, no ha
 por lo que el modo de desarrollo (mock, sin broker) sigue funcionando igual.
 """
 from __future__ import annotations
+import base64
 import json
+import math
 import re
 import threading
 import time
+import zlib
 
 # Margen antes de anunciar "offline" en HA. El Conga cierra y reabre la conexión de control muy a
 # menudo; sin este margen cada reconexión marcaría las ~35 entidades como no disponibles y otra vez
@@ -100,6 +103,49 @@ def _hhmm_to_min(hhmm) -> int:
     return int(h) * 60 + int(m)
 
 
+STROKE_GAP, STROKE_TOL = 1.0, 0.025     # m: más separación no se une / lo que puede apartarse de la recta
+
+
+def strokes(trail) -> list[list[int]]:
+    """Recorrido en metros -> trazos [x0, y0, x1, y1…] en cm, quitando los puntos intermedios de las rectas."""
+    out, run = [], []
+
+    def close():
+        if len(run) > 1:
+            keep, i = [run[0]], 0
+            while i < len(run) - 1:
+                j = i + 1
+                while j + 1 < len(run) and j - i < 40 and _straight(run, i, j + 1):
+                    j += 1
+                keep.append(run[j]); i = j
+            out.append([round(v * 100) for p in keep for v in p])
+        run.clear()
+
+    for p in trail:
+        if run and math.dist(run[-1], p[:2]) >= STROKE_GAP:
+            close()
+        run.append((p[0], p[1]))
+    close()
+    return out
+
+
+def _straight(run, i, j) -> bool:
+    """¿Los puntos entre i y j van por la recta que los une, y sin volver atrás?"""
+    (ax, ay), (bx, by) = run[i], run[j]
+    dx, dy = bx - ax, by - ay
+    n = math.hypot(dx, dy)
+    last = 0.0
+    for x, y in run[i + 1:j]:
+        u, v = x - ax, y - ay
+        if n < 1e-9 or abs(u * dy - v * dx) / n > STROKE_TOL:
+            return False
+        k = (u * dx + v * dy) / n
+        if k < last - STROKE_TOL or k > n + STROKE_TOL:
+            return False
+        last = max(last, k)
+    return True
+
+
 class MqttBridge:
     """Puente Home Assistant. `rooms_provider` devuelve {room_id: {'name': ...}}
     (habitaciones del mapa vivo); `map_head_id` es un callable -> int."""
@@ -144,6 +190,8 @@ class MqttBridge:
         self.map_image_live_s = self.MAP_IMAGE_LIVE_S  # preferencia (prefs.json): intervalo
                                                          # mínimo entre imágenes en vivo, 5-30 s
         self.view_provider = None       # callback -> {"rot", "flip"} (la vista de la interfaz)
+        self.house_provider = None      # callback -> (id del mapa, casa en 3D guardada o None)
+        self._house_sent = None         # id del mapa de la última casa publicada
         self._img_sig = None            # firma de la última imagen BASE publicada
         self._img_live_ts = 0.0         # última imagen EN VIVO publicada
         self._img_was_live = False      # la última publicada llevaba robot/recorrido
@@ -419,6 +467,17 @@ class MqttBridge:
             "value_template": "{{ (value_json.rooms | default([])) | length }}",
             "json_attributes_topic": f"conga/{node}/map", "icon": "mdi:floor-plan"})
         self.publish_map(force=True)
+        # la casa en 3D y el recorrido completo, para la tarjeta de backend/static/house3d/card.js
+        self._disc("sensor", f"{uid}_house3d", {
+            "name": f"Conga {t(lang, 'Casa 3D')}", "unique_id": f"{uid}_house3d",
+            "state_topic": f"conga/{node}/house3d", "value_template": "{{ value_json.mapid }}",
+            "json_attributes_topic": f"conga/{node}/house3d", "icon": "mdi:home-floor-3"})
+        self.publish_house(force=True)
+        self._disc("sensor", f"{uid}_path", {
+            "name": f"Conga {t(lang, 'Recorrido')}", "unique_id": f"{uid}_path",
+            "state_topic": f"conga/{node}/path", "value_template": "{{ value_json.points }}",
+            "json_attributes_topic": f"conga/{node}/path", "icon": "mdi:vector-polyline"})
+        self.publish_path()
         # el mapa como IMAGEN (PNG), para tarjetas de imagen/aspiradora; con la calibración
         # píxel <-> metros en los atributos (tarjetas de mapa interactivas)
         self._disc("image", f"{uid}_map_image", {
@@ -725,6 +784,11 @@ class MqttBridge:
         pct = self._pose_pct(p)
         if pct:
             payload["x_pct"], payload["y_pct"] = pct
+        m = getattr(self.robot, "map", None) or {}
+        w, b = m.get("world"), m.get("bbox")
+        if w and b:                         # en metros: no dependen de lo que mida el mapa en cada momento
+            payload["x_m"] = round((p["x"] + b[0]) * w["res"] + w["min_x"], 3)
+            payload["y_m"] = round((p["y"] + b[1]) * w["res"] + w["min_y"], 3)
         self._pub(f"conga/{self.node}/pose", json.dumps(payload))
 
     def _pose_pct(self, p):
@@ -774,6 +838,39 @@ class MqttBridge:
             "trail": trail,
         }
         self._pub(f"conga/{self.node}/map", json.dumps(payload))
+        self.publish_path()
+
+    def publish_house(self, force=False):
+        """La casa en 3D en conga/<node>/house3d (retenido): el mapa con su rejilla comprimida, las
+        paredes corregidas y los muebles. Limpiando no se repite: el mapa cambia cada pocos segundos y,
+        como todo va en metros, el robot y el recorrido encajan igual en el de antes de salir."""
+        m = getattr(self.robot, "map", None)
+        if not self.client or not self.house_provider or not m or m.get("sample") or not m.get("cells_b64"):
+            return
+        mapid, house = self.house_provider()
+        if not mapid and self._house_sent:
+            return                          # mapa provisional (el robot se ha perdido): se queda la última
+        busy = self.robot.state.state in ("cleaning", "paused", "returning")
+        if busy and not force and mapid == self._house_sent:
+            return
+        self._house_sent = mapid
+        cells = zlib.compress(base64.b64decode(m["cells_b64"]), 9)
+        self._pub_new(f"conga/{self.node}/house3d", json.dumps({
+            "mapid": mapid, "bbox": m.get("bbox"), "world": m.get("world"), "charger": m.get("charger"),
+            "rooms": [{"id": r.get("id"), "name": r.get("name") if r.get("named", True) else "",
+                       "material": r.get("material"), "center": r.get("center"), "bbox": r.get("bbox")}
+                      for r in m.get("rooms") or []],
+            "cells_z": base64.b64encode(cells).decode(), "house": house}))
+
+    def publish_path(self):
+        """El recorrido entero en conga/<node>/path (retenido): trazos en centímetros, sin los puntos que
+        caen en la misma recta. El de `map` se queda en 500 puntos y una limpieza larga pasa de 6000."""
+        m = getattr(self.robot, "map", None)
+        if not self.client or not m or m.get("sample"):
+            return
+        trail = list(getattr(self.robot, "trail", None) or [])
+        self._pub_new(f"conga/{self.node}/path", json.dumps(
+            {"points": len(trail), "strokes": strokes(trail)}, separators=(",", ":")))
 
     def publish_battery(self):
         """Publica el resumen de salud de batería (solo si cambió)."""
