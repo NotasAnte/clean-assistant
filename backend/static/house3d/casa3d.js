@@ -113,8 +113,9 @@
   float sombra(vec3 n){ vec3 q=vl.xyz/vl.w*.5+.5; q.z-=.0012+.002*(1.-max(dot(n,sol),0.)); float s=0.; vec2 d=1./vec2(textureSize(som,0));
     for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++) s+=texture(som,vec3(q.xy+vec2(i,j)*d*1.3,q.z)); return s/9.; }
   void main(){ vec3 n=normalize(vn), k=vk; if(dot(n,normalize(ojo-vp))<.02) discard;   // caras de espaldas o de canto: asomaban a través de los muros
-   
-    if(esSuelo>.5){ vec2 uv=(vp.xy-suelo.xy)*suelo.zw; vec4 t=texture(tex,uv); if(t.a<.5) discard; k=t.rgb; vec4 c=texture(capa,uv); if(c.a>.0) k=mix(k,c.rgb/c.a,c.a); }
+    vec2 uv=(vp.xy-suelo.xy)*suelo.zw; bool piso=esSuelo>.5;
+    if(piso){ vec4 t=texture(tex,uv); if(t.a<.5) discard; k=t.rgb; }
+    if(piso||(n.z>.9&&vp.z<.02)){ vec4 c=texture(capa,uv); if(c.a>.0) k=mix(k,c.rgb/c.a,c.a); }   // también sobre las alfombras
     k=pow(k,vec3(2.2)); float d=max(dot(n,sol),0.); if(d>0.) d*=sombra(n);
     vec3 a=mix(cSuelo,cCielo,n.z*.5+.5); vec3 c=k*(a+cSol*d); c=mix(c,vec3(1.,.32,.1),resalta*.35); c=c/(1.+c*.12); o=vec4(pow(c,vec3(1./2.2)),1.); }`;
   const VP = `#version 300 es
@@ -299,8 +300,9 @@
       if (igual && n === v.n) return;
       if (!igual) { for (const c of [this.lRastro, this.lCamino]) c.getContext('2d').clearRect(0, 0, c.width, c.height); }
       const de = igual ? Math.max(0, v.n - 1) : 0, q = pts.slice(de, n).map(p => this.plano.deMundo(p[0], p[1]).map(k => k * 2));
+      const salto = 1 / this.plano.mpp * 2;        // más de 1 m sin noticias del robot: no se sabe por dónde fue, no se une
       this._cam0 = n ? { n, a: pts[0].slice(), b: pts[n - 1].slice() } : null;
-      if (q.length > 1) for (const [c, w, k] of [[this.lRastro, 0.27 / this.plano.mpp * 2, 'rgb(226,244,252)'], [this.lCamino, 2.6, this.acento || 'rgb(255,255,255)']]) { const x = c.getContext('2d'); x.lineCap = x.lineJoin = 'round'; x.lineWidth = w; x.strokeStyle = k; x.beginPath(); q.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.stroke(); }
+      if (q.length > 1) for (const [c, w, k] of [[this.lRastro, 0.27 / this.plano.mpp * 2, 'rgb(226,244,252)'], [this.lCamino, 2.6, this.acento || 'rgb(255,255,255)']]) { const x = c.getContext('2d'); x.lineCap = x.lineJoin = 'round'; x.lineWidth = w; x.strokeStyle = k; x.beginPath(); q.forEach((p, i) => i && Math.hypot(p[0] - q[i - 1][0], p[1] - q[i - 1][1]) < salto ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.stroke(); }
       this.sucio = true; this.pinta();
     }
     // los muebles se guardan en coordenadas del robot: la escena cambia de origen si el mapa crece
