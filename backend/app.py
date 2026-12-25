@@ -538,14 +538,16 @@ def _track_faults():
     ctx.last_fault = cur
     if not cur:
         return None
+    return _add_fault_entry(cur, _warn_message(cur), not (500 <= cur <= 599))
+
+
+def _add_fault_entry(code: int, msg, is_error: bool) -> dict:
     dt = datetime.datetime.now()
     days = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
-    msg = _warn_message(cur)
-    entry = {"id": int(time.time() * 1000), "kind": "fault", "code": cur,
-             "message": msg, "is_error": not (500 <= cur <= 599),
-             "date": dt.strftime("%d/%m/%Y"), "time_hm": dt.strftime("%H:%M"),
-             "day": days[dt.weekday()]}
-    return ctx.history.add(entry)
+    return ctx.history.add({"id": int(time.time() * 1000), "kind": "fault", "code": code,
+                            "message": msg, "is_error": is_error,
+                            "date": dt.strftime("%d/%m/%Y"), "time_hm": dt.strftime("%H:%M"),
+                            "day": days[dt.weekday()]})
 
 
 # ventana para considerar que dos entradas son la MISMA limpieza (el robot no solapa
@@ -651,9 +653,12 @@ def _restore_areas_step():
             print("[zonas] zonas de limpieza guardadas reenviadas tras limpiar una zona suelta")
 
 
-AFTER_ALL_WAIT_S = 30        # en la base antes de salir a por las zonas: que el robot cierre la limpieza
+AFTER_ALL_WAIT_S = 30        # si ya está en la base, antes de salir a por las zonas: que cierre la limpieza
 AFTER_ALL_BATTERY = 30       # con menos batería no sale
 AFTER_ALL_DONE = 0.6         # parte de la casa que tiene que haber limpiado para darla por terminada
+ZONE_STUCK_S = 480           # limpiando una zona sin sumar superficie: no puede llegar
+RELOCATION_FAILED = 507      # el robot no se sitúa en el mapa
+ZONE_FAILED_MSG = "No ha podido limpiar la zona: vuelve a la base"
 
 
 def _rooms_area() -> float:
@@ -666,9 +671,11 @@ def _rooms_area() -> float:
 
 
 def _after_all_step():
-    """Gen. legacy: «toda la casa» solo limpia las habitaciones que el robot tiene registradas. Al volver
-    a la base se limpian también las zonas guardadas de tipo «clean» (p. ej. un baño que el robot ve
-    pero no registra). No sale si se le mandó a la base, si dejó la casa a medias o con poca batería."""
+    """Gen. legacy: «toda la casa» solo limpia las habitaciones que el robot tiene registradas. Al acabar
+    se limpian también las zonas guardadas de tipo «clean» (p. ej. un baño que el robot ve pero no
+    registra). Se mandan en cuanto emprende la vuelta, sin esperar a la base: al salir de ella para una
+    zona el robot tiene que volver a situarse en el mapa y a veces no lo consigue (507) o se sitúa mal.
+    No sale si se le mandó a la base, si dejó la casa a medias o con poca batería."""
     w = getattr(ctx.robot, "whole_clean", None)
     if not LEGACY or not w:
         return
@@ -678,19 +685,21 @@ def _after_all_step():
         if st.state in ("cleaning", "paused", "returning"):
             w["started"] = True
             w["area"] = max(w.get("area", 0), float(st.area or 0))
-        return
-    if not w.get("started"):
-        if now - w["ts"] > ZONE_START_S:
-            ctx.robot.whole_clean = None
-        return
-    w["docked"] = w.get("docked") or now
-    if now - w["docked"] < AFTER_ALL_WAIT_S:
-        return
+        if st.state != "returning" or not _house_done(w):
+            return                           # a medias (p. ej. a recargar): se decide en la base
+    else:
+        if not w.get("started"):
+            if now - w["ts"] > ZONE_START_S:
+                ctx.robot.whole_clean = None
+            return
+        w["docked"] = w.get("docked") or now
+        if now - w["docked"] < AFTER_ALL_WAIT_S:
+            return
     ctx.robot.whole_clean = None
     zones = [z for z in ctx.zones.for_map(_active_map()) if z["kind"] == "clean"]
     if not zones:
         return
-    if (st.battery or 0) < AFTER_ALL_BATTERY or w.get("area", 0) < AFTER_ALL_DONE * _rooms_area():
+    if not _house_done(w):
         print(f"[zonas] sin rematar: batería {st.battery} %, {w.get('area', 0)} m² limpiados")
         return
     print(f"[zonas] casa terminada: a por {len(zones)} zona(s) guardada(s)")
@@ -701,6 +710,33 @@ def _after_all_step():
         return
     ctx.clean_trigger["ts"], ctx.clean_trigger["rooms"] = now, []
     ctx.zone_clean = {"ts": now, "started": False, "kind": "clean_zone", "points": zones[0]["points"]}
+
+
+def _house_done(w: dict) -> bool:
+    return ((ctx.robot.state.battery or 0) >= AFTER_ALL_BATTERY
+            and w.get("area", 0) >= AFTER_ALL_DONE * _rooms_area())
+
+
+async def _zone_guard_step():
+    """Gen. legacy: si el robot no llega a la zona que se le ha mandado, se queda parado o dando vueltas
+    en otro sitio, sin avisar, hasta que se cansa (45 min y un 14 % de batería en una 4090). Si no se
+    sitúa en el mapa o lleva un rato sin sumar superficie, vuelve a la base y queda en el historial."""
+    z = ctx.zone_clean
+    if not LEGACY or not z or z.get("kind") != "clean_zone" or z.get("failed"):
+        return
+    st, now = ctx.robot.state, time.time()
+    lost = st.state == "error" and st.fault == RELOCATION_FAILED
+    if not lost:
+        if st.state != "cleaning" or st.area != z.get("area"):
+            z["area"], z["moved"] = st.area, now         # en pausa no cuenta
+            return
+        if now - z["moved"] < ZONE_STUCK_S:
+            return
+    z["failed"] = True
+    print(f"[zonas] zona sin limpiar ({'no se sitúa en el mapa' if lost else 'no llega'}): a la base")
+    ctx.robot.command(cmd.home())
+    _add_fault_entry(0, ZONE_FAILED_MSG, False)
+    await broadcast_history()
 
 
 def _send_zone_group(group: str):
@@ -1125,6 +1161,7 @@ async def _loop():
         await _step("copias", _backup_step)
         await _step("zonas", _restore_areas_step)
         await _step("remate", _after_all_step)
+        await _step("zona sin limpiar", _zone_guard_step)
 
 
 async def _run_due_schedules_legacy():
