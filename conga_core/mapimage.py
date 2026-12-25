@@ -10,6 +10,7 @@ lovelace-xiaomi-vacuum-map-card), para tarjetas de mapa interactivas.
 """
 from __future__ import annotations
 import base64
+import math
 import struct
 import zlib
 
@@ -144,8 +145,9 @@ def render_png(m: dict, view: dict | None = None, live: bool = False, trail=None
                 cv.line(a, b, max(2, K * 0.75), _rgba(CRITICAL))
     if live and trail:
         tp = [world_to_px(x, y) for x, y in trail]
-        for a, b in zip(tp, tp[1:]):
-            cv.line(a, b, max(2, K * 0.8), _rgba(TRAIL, 170))
+        for p, q, a, b in zip(trail, trail[1:], tp, tp[1:]):
+            if math.dist(p, q) < 1:      # más de 1 m sin noticias del robot: no se sabe por dónde fue
+                cv.line(a, b, max(2, K * 0.8), _rgba(TRAIL, 170))
     ch = m.get("charger")
     if ch and ch.get("x") is not None:
         x, y = to_px(ch["x"], ch["y"])
