@@ -788,6 +788,7 @@ def _after_all_step():
     if isinstance(r, dict) and r.get("ok") is False:
         print(f"[zonas] no se pudo: {r.get('error')}")
         return
+    ctx.robot.trail_new = False              # es el final de la misma limpieza: se ve el recorrido entero
     ctx.clean_trigger["ts"], ctx.clean_trigger["rooms"] = now, []
     ctx.zone_clean = {"ts": now, "started": False, "kind": "clean_zone", "points": zones[0]["points"]}
 

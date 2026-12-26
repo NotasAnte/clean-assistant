@@ -55,6 +55,7 @@ for v in (True, False):
 sent.clear(); assert casa() == (1, 1), "al emprender la vuelta, una sola salida a por la zona"
 a = areas()[0]; assert a[3] == 1 and [tuple(p.values()) for p in a[4][0][4]] == [tuple(map(float, p)) for p in PTS], a
 assert A.ctx.zone_clean["kind"] == "clean_zone" and r.whole_clean is None
+assert r.trail_new is False, "el recorrido de la casa se conserva al ir a por la zona"
 for s in ("cleaning", "returning", "docked"):         # la limpieza de la zona no vuelve a lanzarla
     r.state.state = s; A._after_all_step()
 assert len(areas()) == 1

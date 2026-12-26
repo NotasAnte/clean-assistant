@@ -47,6 +47,8 @@ _CLEANING = {1, 6, 7, 9, 11, 20, 25, 30, 36}
 _MANUAL = {2}
 _ZONE_MODES = {30, 31, 32, 35}  # workMode en modo zona (device-mode.mapper)
 _SPOT_MODES = {7, 9, 12, 14}    # workMode en modo punto
+RECHARGE_BATTERY = 25            # % con el que, si vuelve solo, se entiende que va a recargar para seguir
+RECHARGE_MAX_S = 6 * 3600        # y lo que puede tardar en salir de nuevo
 ROOM_PLAN_ID = 2                # plan que usan @agnoc y la app para limpiar por habitaciones
 # DEVICE_SET_CLEAN_PREFERENCE (0x10D9) lleva succión Y agua en el mismo campo, por rangos:
 #   succión 0 silencio, 1 estándar, 2 turbo, 3 máximo  |  agua 10 off, 11 bajo, 12 medio, 13 alto
@@ -190,6 +192,8 @@ class LegacyRobot:
         self.twice_provider = None     # callable -> bool: doble pasada elegida, para la limpieza completa
         self._trail_last = None
         self._trail_map = None
+        self.trail_new = None          # la próxima salida: True = limpieza nueva, False = sigue la misma, None = no se sabe
+        self._recharge_ts = 0.0        # cuándo dejó la limpieza por falta de batería (al salir la continúa)
         self._diag = {"quiet": 0, "info": 0, "orders": 0}
         self._listeners = []
         self._waiters = {}             # opname de respuesta -> [Event] (para _send_recv)
@@ -250,6 +254,12 @@ class LegacyRobot:
                 or (c == "set_area" and control.get("area_type") == 3)
                 or (c == "set_mode" and control.get("type") == 3 and control.get("value"))):
             self.whole_clean = None                        # otra limpieza, o a la base: ya no hay nada que rematar
+        if (c == "setRoomClean" or (c == "set_area" and control.get("area_type") == 3)
+                or (c == "set_mode" and control.get("type") == 3 and control.get("value"))):
+            self.trail_new = True                          # a la base: lo que limpie después ya es otra cosa
+        elif c == "set_mode" and control.get("type") in (0, 2, 3) and control.get("value") in (0, 1):
+            self.trail_new = True if (control["type"] == 0
+                                      and self.state.state not in ("paused", "cleaning")) else None
         if c == "set_mode":
             typ, val = control.get("type"), control.get("value")
             if typ == 3:                                   # volver a la base / cancelarlo
@@ -861,6 +871,7 @@ class LegacyRobot:
         g = lambda n, d=None: pb.first(f, n, d)
         s = self.state
         mode, charging, fault = g(3), bool(g(5, 0)), g(7, 0)
+        prev = s.state
         s.online = True
         s.work_mode = mode
         s.charging = charging
@@ -879,6 +890,7 @@ class LegacyRobot:
             s.repeat_clean = g(9)
         if g(1):
             s.map_head_id = g(1)
+        self._trail_step(prev)
         self._update_cleaning_room()
         self._notify()
 
@@ -981,6 +993,24 @@ class LegacyRobot:
         except (ValueError, OverflowError, TypeError, KeyError, IndexError):
             room = None      # una pose o un mapa raros (p. ej. NaN) no deben cortar la notificación de estado
         s.cleaning_room = room
+
+    def _trail_step(self, prev: str):
+        """Cada limpieza empieza su recorrido de cero. Reanudarla, salir de un error o seguir tras recargar
+        lo conserva. El robot no dice si continúa o empieza otra (en la base pone a 0 superficie y tiempo):
+        si no se le ha mandado nada, continúa si volvió él solo con la batería baja hace pocas horas."""
+        s = self.state
+        if s.state == prev:
+            return
+        if s.state == "returning":
+            low = self.trail_new is None and (s.battery or 0) <= RECHARGE_BATTERY
+            self._recharge_ts = time.time() if low else 0.0
+        elif s.state == "cleaning":
+            new = self.trail_new
+            if new is None:
+                new = prev in ("docked", "idle") and time.time() - self._recharge_ts > RECHARGE_MAX_S
+            self.trail_new, self._recharge_ts = None, 0.0
+            if new:
+                self.trail, self._trail_last = [], None
 
     def _accumulate_trail(self):
         """Traza del recorrido en METROS mientras limpia (mismo criterio que RealRobot)."""
