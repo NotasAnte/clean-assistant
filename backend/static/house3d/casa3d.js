@@ -202,6 +202,11 @@
     aEscena(p) { const P = this.plano; return [(p[0] - P.W / 2) * P.mpp, (p[1] - P.H / 2) * P.mpp]; }
     aPlano(x, y) { const P = this.plano; return [x / P.mpp + P.W / 2, y / P.mpp + P.H / 2]; }
     habEn(x, y) { const P = this.plano, [u, v] = this.aPlano(x, y).map(Math.floor); if (u < 0 || v < 0 || u >= P.W || v >= P.H || P.muro[v * P.W + u]) return 0; return P.lab[v * P.W + u]; }
+    cercaEn(x, y, r = 0.35) {                     // la habitación tocada, o la más próxima si se da en una pared o un hueco
+      let id = this.habEn(x, y);
+      for (let d = 0.05; !id && d <= r; d += 0.05) for (let i = 0; !id && i < 16; i++) id = this.habEn(x + d * Math.cos(i * Math.PI / 8), y + d * Math.sin(i * Math.PI / 8));
+      return id;
+    }
 
     monta() {
       const P = this.plano, b = this._mapa.charger;
@@ -402,7 +407,7 @@
         else { c.az -= dx * 0.006; c.el += dy * 0.005; }
         lim(); this.pinta();
       });
-      const fin = e => { if (!P.has(e.pointerId)) return; P.delete(e.pointerId); pin = null; cv.classList.remove('mueve'); if (par) { const r = par; par = null; this.marcaPared(null); if (r.n !== r.c && e.type === 'pointerup') this.muevePared(r, r.n); return; } if (arr) { arr = null; if (mov > 3) this.avisa(); return; } if (e.type === 'pointerup' && mov < 6 && this.edita && !this.tira && e.button === 0) { const s = this.suelo(...pos(e)); this.elige(s ? this.muebleEn(...s) : -1); return; } if (e.type === 'pointerup' && mov < 6 && !this.edita && e.button === 0) { const s = this.suelo(...pos(e)), id = s && this.habEn(...s); if (id) this.dispatchEvent(new CustomEvent('habitacion', { detail: { id } })); } };
+      const fin = e => { if (!P.has(e.pointerId)) return; P.delete(e.pointerId); pin = null; cv.classList.remove('mueve'); if (par) { const r = par; par = null; this.marcaPared(null); if (r.n !== r.c && e.type === 'pointerup') this.muevePared(r, r.n); return; } if (arr) { arr = null; if (mov > 3) this.avisa(); return; } if (e.type === 'pointerup' && mov < 6 && this.edita && !this.tira && e.button === 0) { const s = this.suelo(...pos(e)); this.elige(s ? this.muebleEn(...s) : -1); return; } if (e.type === 'pointerup' && mov < 6 && !this.edita && e.button === 0) { const s = this.suelo(...pos(e)), id = s && this.cercaEn(...s); if (id) this.dispatchEvent(new CustomEvent('habitacion', { detail: { id } })); } };
       cv.addEventListener('pointerup', fin); cv.addEventListener('pointercancel', fin);
       cv.addEventListener('wheel', e => { e.preventDefault(); const c = this.cam, A = this.suelo(...pos(e)); c.d *= Math.exp(e.deltaY * 0.0012); lim(); const B = this.suelo(...pos(e)); if (A && B) { c.x += A[0] - B[0]; c.y += A[1] - B[1]; } lim(); this.pinta(); }, { passive: false });
       cv.addEventListener('keydown', e => { const c = this.cam, k = { ArrowLeft: () => c.az -= 0.12, ArrowRight: () => c.az += 0.12, ArrowUp: () => c.el += 0.08, ArrowDown: () => c.el -= 0.08, '+': () => c.d *= 0.88, '-': () => c.d *= 1.14 }[e.key]; if (k) { e.preventDefault(); k(); lim(); this.pinta(); } });

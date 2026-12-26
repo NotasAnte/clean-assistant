@@ -57,7 +57,9 @@ r.state.state = "docked"; r.state.map_head_id = 0; br.publish_house(); assert no
 r.state.map_head_id = 7; br.publish_house(); assert len(c.de("/house3d")) == 1
 r.pose = {"x": 1, "y": 2, "angle": 0}; c.pubs.clear(); br.publish_pose(); p = c.de("/pose")[0]
 assert (p["x_m"], p["y_m"]) == (-14.95, -9.9), p
-r.trail = [[0, 0], [.5, 0], [1, 0]]; br.publish_path(); assert c.de("/path")[0] == {"points": 3, "strokes": [[0, 0, 100, 0]]}
+r.pose = {"x": 0, "y": 0, "angle": 0}; c.pubs.clear(); asyncio.run(A.broadcast_map())
+assert c.de("/pose")[0]["x_m"] == -15.0, "al llegar a la base la posición viene con el mapa: también se publica"
+c.pubs.clear(); r.trail = [[0, 0], [.5, 0], [1, 0]]; br.publish_path(); assert c.de("/path")[0] == {"points": 3, "strokes": [[0, 0, 100, 0]]}
 c.pubs.clear(); br.publish_path(); assert not c.pubs
 r.trail = []; br.publish_path(); assert c.de("/path")[0]["strokes"] == []
 c.pubs.clear(); br.publish_discovery(); conf = [t for t, *_ in c.pubs if t.endswith("_house3d/config") or t.endswith("_path/config")]
