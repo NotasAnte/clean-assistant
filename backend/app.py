@@ -737,6 +737,8 @@ AFTER_ALL_DONE = 0.6         # parte de la casa que tiene que haber limpiado par
 ZONE_STUCK_S = 480           # limpiando una zona sin sumar superficie: no puede llegar
 RELOCATION_FAILED = 507      # el robot no se sitúa en el mapa
 ZONE_FAILED_MSG = "No ha podido limpiar la zona: vuelve a la base"
+LOST_S = 10                  # limpiando sobre un mapa provisional (id 0): el robot no se ha situado en el suyo
+LOST_MSG = "No se ha situado en el mapa y ha empezado otro: vuelve a la base"
 
 
 def _rooms_area() -> float:
@@ -814,6 +816,29 @@ async def _zone_guard_step():
     print(f"[zonas] zona sin limpiar ({'no se sitúa en el mapa' if lost else 'no llega'}): a la base")
     ctx.robot.command(cmd.home())
     _add_fault_entry(0, ZONE_FAILED_MSG, False)
+    await broadcast_history()
+
+
+async def _lost_guard_step():
+    """Gen. legacy: si al salir a limpiar una habitación o una zona el robot no se sitúa en su mapa, a veces
+    no avisa: empieza otro desde cero y limpia lo que encuentra. Esos ids son del mapa guardado, así que ya
+    no va a limpiar lo pedido: vuelve a la base y queda en el historial. El mapa provisional no se toca (lo
+    decide el usuario). La limpieza completa sigue: no depende del mapa y puede ser la de otra planta."""
+    r, st = ctx.robot, ctx.robot.state
+    if not LEGACY or not getattr(r, "map_clean", None):
+        return
+    if st.state == "returning":
+        r.map_clean = None
+    if st.state != "cleaning" or st.map_head_id != 0:
+        ctx.lost_since = None
+        return
+    ctx.lost_since = ctx.lost_since or time.time()
+    if time.time() - ctx.lost_since < LOST_S:
+        return
+    ctx.lost_since = None
+    print("[mapa] no se sitúa en el mapa y ha empezado otro: a la base")
+    r.command(cmd.home())                    # olvida también map_clean: una sola vez
+    _add_fault_entry(0, LOST_MSG, False)
     await broadcast_history()
 
 
@@ -1266,6 +1291,7 @@ async def _loop():
         await _step("zonas", _restore_areas_step)
         await _step("remate", _after_all_step)
         await _step("zona sin limpiar", _zone_guard_step)
+        await _step("perdido", _lost_guard_step)
 
 
 async def _run_due_schedules_legacy():

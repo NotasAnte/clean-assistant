@@ -185,6 +185,7 @@ class LegacyRobot:
         self._last_zones = None
         self._last_map = None          # (id, sin guardar, habitaciones): puede cambiar sin que cambie la rejilla
         self._map_answered = None      # cuándo se envió guardar/descartar (ver SAVE_ECHO_S)
+        self.map_clean = None          # id del mapa al que pertenece la habitación o zona que se ha mandado limpiar
         self.whole_clean = None        # limpieza de toda la casa en curso (app.py la sigue para rematar con las zonas guardadas)
         self.twice_provider = None     # callable -> bool: doble pasada elegida, para la limpieza completa
         self._trail_last = None
@@ -239,6 +240,12 @@ class LegacyRobot:
     def command(self, control: dict) -> dict:
         """Traduce un `control` de la gen. nueva al opcode legacy equivalente."""
         c = control.get("control")
+        if c == "setRoomClean" or (c == "set_area" and control.get("area_type") == 3):
+            self.map_clean = self.state.map_head_id or None
+        elif (c in ("set_direct", "legacy_goto", "legacy_reset_map")
+                or (c == "set_mode" and ((control.get("type") == 3 and control.get("value"))
+                                         or (control.get("type") == 0 and control.get("value") == 1)))):
+            self.map_clean = None                          # limpieza completa, mando manual o a la base
         if (c in ("setRoomClean", "set_direct", "legacy_goto", "legacy_reset_map")
                 or (c == "set_area" and control.get("area_type") == 3)
                 or (c == "set_mode" and control.get("type") == 3 and control.get("value"))):
