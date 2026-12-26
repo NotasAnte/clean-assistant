@@ -105,6 +105,26 @@ zona_en_marcha("clean_points"); pasa(A.ZONE_STUCK_S + 60); paso(); assert not ca
 A.ctx.zone_clean = None; paso()
 assert A._add_fault_entry(501, "x", False)["code"] == 501
 
+# perdido: una habitación o una zona sobre un mapa provisional -> a la base, una vez, y al historial
+perdidos = lambda: [h for h in A.ctx.history.list() if h.get("message") == A.LOST_MSG]
+guarda = lambda: asyncio.run(A._lost_guard_step())
+
+
+def sale(orden, mapa=0, estado="cleaning", espera=A.LOST_S + 1):
+    r.state.state, r.state.map_head_id, r.state.fault = "docked", 77, 0; r.command(orden); sent.clear()
+    r.state.state, r.state.map_head_id = estado, mapa; guarda()
+    if A.ctx.lost_since: A.ctx.lost_since -= espera
+    guarda(); guarda(); return len(casas())
+
+
+assert sale(cmd.clean_rooms([10])) == 1 and len(perdidos()) == 1
+assert sale(cmd.set_area([{"points": PTS, "name": "", "id": 1}], 77, top_area_type=3)) == 1 and len(perdidos()) == 2
+assert sale(cmd.clean_rooms([10]), espera=0) == 0, "un instante sin mapa no basta"
+assert sale(cmd.clean_rooms([10]), mapa=77) == 0 and sale(cmd.start()) == 0, "situado, o la casa entera: sigue"
+assert sale(cmd.clean_rooms([10]), estado="paused") == 0
+r.state.map_head_id = 0; r.command(cmd.clean_rooms([10])); assert r.map_clean is None, "ya estaba en un mapa provisional"
+assert len(perdidos()) == 2; r.state.map_head_id = 77
+
 # en las demás generaciones, nada
 A.LEGACY = False; r.whole_clean = {"ts": 0, "started": True, "area": 99}; A._after_all_step(); assert r.whole_clean
 print("todo OK")

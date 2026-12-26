@@ -74,6 +74,7 @@ class RobotContext:
 
     # limpieza de una zona dibujada en curso: al volver a la base se reenvían las zonas guardadas
     zone_clean: Optional[dict] = None
+    lost_since: Optional[float] = None       # limpiando sobre un mapa provisional desde… (_lost_guard_step)
     zone_busy: asyncio.Lock = field(default_factory=asyncio.Lock)   # preparando una zona: solo una a la vez
 
     first_run: dict = field(default_factory=dict)       # primer arranque: lo resuelve app.py al importar
