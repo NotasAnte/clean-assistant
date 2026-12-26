@@ -877,6 +877,7 @@ async def broadcast_map():
     if not ctx.robot.map and not getattr(ctx.robot, "map_empty", False):
         return
     _remember_rooms()                          # cachea los nombres de habitación de este mapa
+    ctx.mqtt.publish_pose()                        # de vuelta a la base la posición solo llega con el mapa
     ctx.mqtt.publish_house()                       # la casa en 3D, si ha cambiado
     ctx.mqtt.publish_map(force=True)               # geometría del mapa por MQTT (cambió el mapa)
     ctx.mqtt.publish_map_image()                   # y como imagen (solo si cambió de verdad)
