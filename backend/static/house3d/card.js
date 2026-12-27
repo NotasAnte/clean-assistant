@@ -72,9 +72,9 @@
       const q = k => s.querySelector(k); this.raiz = q('ha-card'); this.msg = q('.msg'); this.barra = q('.barra'); this.velo = q('.velo');
       if (this.c.height) this.raiz.style.setProperty('--alto', this.c.height + 'px');
       const casa = this.casa = document.createElement('casa-3d'); casa.texto = v => v === 'Robot' ? t(8) : v === 'Sin registrar' ? t(9) : v; casa.idioma = this.h.language; casa.margen = { arriba: 8, abajo: 20, derecha: 0 }; casa.style.visibility = 'hidden';
-      this.msg.after(casa); this.k = {}; this.planta = false; this.lista = false;
+      this.msg.after(casa); this.k = {}; this.planta = this.c.view === 'top'; this.lista = false;
       const bp = q('.p'), be = q('.e'), rot = (b, x) => { b.title = x; b.setAttribute('aria-label', x); };
-      rot(bp, t(3)); rot(be, t(4));
+      rot(bp, t(3)); rot(be, t(4)); bp.setAttribute('aria-pressed', this.planta);
       bp.onclick = () => { this.planta = !this.planta; bp.setAttribute('aria-pressed', this.planta); this.encuadra(); };
       be.onclick = () => this.encuadra();
       if (/^https?:\/\//.test(this.c.url || '')) { const a = document.createElement('a'); a.href = this.c.url; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = `<svg viewBox="0 0 24 24">${ICO.abre}</svg>`; rot(a, t(10)); q('.ctl').append(a); }
@@ -91,7 +91,7 @@
       this.raiz = this.casa = null; this.shadowRoot.innerHTML = '';
     }
     quieta() { clearTimeout(this.tq); this.tq = setTimeout(() => { if (this.velo) this.velo.hidden = !this.barra.hidden; }, 20000); }
-    encuadra(ya) { if (this.planta) this.casa.planta(ya); else this.casa.encuadra(ya); }
+    encuadra(ya) { this.casa.margen = this.planta ? { arriba: 5, abajo: 5, derecha: 0 } : { arriba: 8, abajo: 20, derecha: 0 }; if (this.planta) this.casa.planta(ya); else this.casa.encuadra(ya); }
     est(e) { return this.h.states[e]; }
     limpiando() { const v = this.est(this.c.vacuum); return !!v && ['cleaning', 'paused', 'returning'].includes(v.state); }
 

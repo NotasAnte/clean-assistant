@@ -125,6 +125,7 @@ house: sensor.conga_casa_3d       # los identificadores dependen del idioma: com
 path: sensor.conga_recorrido
 pose: sensor.conga_posicion
 vacuum: vacuum.conga
+view: top                         # opcional: empezar con la vista desde arriba
 rooms:                            # opcional: al tocar una habitación ofrece limpiarla
   10: button.conga_limpiar_cocina
 ```
