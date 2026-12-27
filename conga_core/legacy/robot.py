@@ -60,6 +60,20 @@ ROOM_PLAN_ID = 2                # plan que usan @agnoc y la app para limpiar por
 # había invertido por una anotación equivocada de la captura del 25-oct.
 # CA (commands.FAN): Off(=«Máx» en la UI)=0, Eco=1, Normal=2, Turbo=3
 FAN_TO_ROBOT = {0: 3, 1: 0, 2: 1, 3: 2}
+# al RECIBIR (campo 8 del status, DEVICE_MAPID_WORK_STATUS_PUSH) el robot informa la succión en su
+# propia escala; el agua va aparte en el campo 12 (10-13). Medido en un 4090 05421 (#63).
+REPORTED_FAN = {0: "Eco", 1: "Normal", 2: "Turbo", 3: "Off"}   # "Off" = máximo (ver FAN_LABELS_LEGACY)
+REPORTED_WATER = {10: "Off", 11: "Bajo", 12: "Medio", 13: "Alto"}
+
+
+def reported_fan_name(raw):
+    """Nombre canónico (commands.FAN) de la succión que INFORMA el robot, o None si no la trae o es rara."""
+    return REPORTED_FAN.get(raw)
+
+
+def reported_water_name(raw):
+    """Nombre canónico (commands.WATER) del agua que INFORMA el robot, o None si no la trae o es rara."""
+    return REPORTED_WATER.get(raw)
 # vida (horas) de cada consumible, la MISMA que usa la interfaz (index.html, CONS): el robot legacy
 # da el % de uso y CA trabaja en horas de uso
 CONSUMABLE_LIFE_H = {"main_brush": 300, "side_brush": 220, "filter": 100, "dishcloth": 160}
