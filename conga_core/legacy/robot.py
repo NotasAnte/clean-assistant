@@ -47,6 +47,9 @@ _CLEANING = {1, 6, 7, 9, 11, 20, 25, 30, 36}
 _MANUAL = {2}
 _ZONE_MODES = {30, 31, 32, 35}  # workMode en modo zona (device-mode.mapper)
 _SPOT_MODES = {7, 9, 12, 14}    # workMode en modo punto
+# al acabar solo una limpieza completa, el 4090 vuelve a la base y se queda en workMode 11 con la
+# carga activa: sin esto seguía "limpiando" hasta la siguiente orden (visto en un 05423, #63)
+_DONE_CHARGING = 11
 RECHARGE_BATTERY = 25            # % con el que, si vuelve solo, se entiende que va a recargar para seguir
 RECHARGE_MAX_S = 6 * 3600        # y lo que puede tardar en salir de nuevo
 ROOM_PLAN_ID = 2                # plan que usan @agnoc y la app para limpiar por habitaciones
@@ -90,6 +93,8 @@ def legacy_state(typ, mode, charging: bool, fault) -> str:
         return "returning"
     if mode in _PAUSED:
         return "paused"
+    if mode == _DONE_CHARGING and charging:
+        return "docked"          # limpieza acabada y cargando en la base (no "limpiando")
     if mode in _CLEANING:
         return "cleaning"
     if charging:
