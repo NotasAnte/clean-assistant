@@ -121,6 +121,7 @@ house: sensor.conga_house_3d      # entity ids depend on the language: check you
 path: sensor.conga_path
 pose: sensor.conga_position
 vacuum: vacuum.conga
+view: top                         # optional: start with the view from above
 rooms:                            # optional: tapping a room offers to clean it
   10: button.conga_clean_kitchen
 ```

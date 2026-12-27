@@ -366,9 +366,17 @@
       return (P.H > P.W) === ancho ? Math.PI : -Math.PI / 2;
     }
     encuadra(ya) { this.vuela({ az: this.frente(), el: 0.98, d: 0, x: 0, y: 0 }, ya); }
-    planta(ya) { this.vuela({ az: this.frente(), el: 1.5607, d: 0, x: 0, y: 0 }, ya); }
-    ajusta(az, el) {                              // distancia a la que cabe toda la casa
-      const P = this.plano, asp = Math.max(0.2, this.clientWidth / Math.max(1, this.clientHeight)), w = P.W * P.mpp / 2, h = P.H * P.mpp / 2, f = 0.5, t = Math.tan(f / 2), ancho = Math.max(0.3, 1 - (this.margen.derecha + (this.margen.izquierda || 0)) / Math.max(1, this.clientWidth)), alto = Math.max(0.3, 1 - (this.margen.arriba + this.margen.abajo) / Math.max(1, this.clientHeight));
+    planta(ya) {                                  // la casa llena el hueco: cuentan las habitaciones, no todo lo que vio el láser
+      const P = this.plano, az = this.frente(), el = 1.5607, c = P.hab.map(h => h.caja); let d = 0, x = 0, y = 0;
+      if (c.length) {
+        const a = [0, 1].map(i => Math.min(...c.map(q => q[i])) * P.mpp), b = [2, 3].map(i => Math.max(...c.map(q => q[i])) * P.mpp);
+        x = (a[0] + b[0] - P.W * P.mpp) / 2; y = (a[1] + b[1] - P.H * P.mpp) / 2;
+        d = this.ajusta(az, el, (b[0] - a[0]) / 2 + 0.35, (b[1] - a[1]) / 2 + 0.35) / 1.05;   // 0,35 m: los muros; sin más aire alrededor
+      }
+      this.vuela({ az, el, d, x, y }, ya);
+    }
+    ajusta(az, el, w = this.plano.W * this.plano.mpp / 2, h = this.plano.H * this.plano.mpp / 2) {   // distancia a la que cabe toda la casa
+      const asp = Math.max(0.2, this.clientWidth / Math.max(1, this.clientHeight)), f = 0.5, t = Math.tan(f / 2), ancho = Math.max(0.3, 1 - (this.margen.derecha + (this.margen.izquierda || 0)) / Math.max(1, this.clientWidth)), alto = Math.max(0.3, 1 - (this.margen.arriba + this.margen.abajo) / Math.max(1, this.clientHeight));
       let d = 1; const dir = [Math.cos(el) * Math.cos(az), Math.cos(el) * Math.sin(az), Math.sin(el)], der = uni(cruz([0, 0, 1], dir)), arr = cruz(dir, der);
       for (const a of [-w, w]) for (const b of [-h, h]) { const p = [a, b, 0]; d = Math.max(d, esc(p, dir) + Math.abs(esc(p, der)) / (t * asp * ancho), esc(p, dir) + Math.abs(esc(p, arr)) / (t * alto)); }
       return d * 1.05;
