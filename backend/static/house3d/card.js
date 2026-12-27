@@ -4,15 +4,15 @@
 (function () {
   'use strict';
   const L = {
-    es: ['Limpiar', '¿Limpiar {n}?', 'Cancelar', 'Ver desde arriba', 'Ver la casa entera', 'Toca para mover la casa', 'Esperando el mapa del robot…', 'No existe la entidad {e}', 'Robot', 'Sin registrar', 'Abrir la aplicación'],
-    en: ['Clean', 'Clean {n}?', 'Cancel', 'View from above', 'Fit the whole house', 'Tap to move the house', 'Waiting for the robot map…', 'Entity {e} not found', 'Robot', 'Not registered', 'Open the app'],
-    pt: ['Limpar', 'Limpar {n}?', 'Cancelar', 'Ver de cima', 'Ver a casa inteira', 'Toca para mover a casa', 'À espera do mapa do robô…', 'A entidade {e} não existe', 'Robô', 'Não registada', 'Abrir a aplicação'],
-    fr: ['Nettoyer', 'Nettoyer {n} ?', 'Annuler', 'Vue de dessus', 'Voir toute la maison', 'Touchez pour déplacer la maison', 'En attente de la carte du robot…', 'L’entité {e} n’existe pas', 'Robot', 'Non enregistrée', 'Ouvrir l’application'],
-    pl: ['Posprzątaj', 'Posprzątać: {n}?', 'Anuluj', 'Widok z góry', 'Pokaż cały dom', 'Dotknij, aby poruszać domem', 'Oczekiwanie na mapę robota…', 'Encja {e} nie istnieje', 'Robot', 'Niezarejestrowane', 'Otwórz aplikację'],
-    de: ['Reinigen', '{n} reinigen?', 'Abbrechen', 'Von oben ansehen', 'Ganzes Haus zeigen', 'Tippen, um das Haus zu bewegen', 'Warten auf die Karte des Roboters…', 'Entität {e} nicht gefunden', 'Roboter', 'Nicht registriert', 'App öffnen'],
-    it: ['Pulisci', 'Pulire {n}?', 'Annulla', 'Vista dall’alto', 'Mostra tutta la casa', 'Tocca per muovere la casa', 'In attesa della mappa del robot…', 'L’entità {e} non esiste', 'Robot', 'Non registrata', 'Apri l’applicazione'],
-    nl: ['Schoonmaken', '{n} schoonmaken?', 'Annuleren', 'Van bovenaf bekijken', 'Hele huis tonen', 'Tik om het huis te bewegen', 'Wachten op de kaart van de robot…', 'Entiteit {e} bestaat niet', 'Robot', 'Niet geregistreerd', 'App openen'],
-    ca: ['Netejar', 'Netejar {n}?', 'Cancel·lar', 'Veure des de dalt', 'Veure tota la casa', 'Toca per moure la casa', 'Esperant el mapa del robot…', 'No existeix l’entitat {e}', 'Robot', 'Sense registrar', 'Obrir l’aplicació'] };
+    es: ['Limpiar', '¿Limpiar {n}?', 'Cancelar', 'Ver desde arriba', 'Ver la casa entera', 'Toca para mover la casa', 'Esperando el mapa del robot…', 'No existe la entidad {e}', 'Robot', 'Sin registrar', 'Abrir la aplicación', 'Cargando el mapa…'],
+    en: ['Clean', 'Clean {n}?', 'Cancel', 'View from above', 'Fit the whole house', 'Tap to move the house', 'Waiting for the robot map…', 'Entity {e} not found', 'Robot', 'Not registered', 'Open the app', 'Loading the map…'],
+    pt: ['Limpar', 'Limpar {n}?', 'Cancelar', 'Ver de cima', 'Ver a casa inteira', 'Toca para mover a casa', 'À espera do mapa do robô…', 'A entidade {e} não existe', 'Robô', 'Não registada', 'Abrir a aplicação', 'A carregar o mapa…'],
+    fr: ['Nettoyer', 'Nettoyer {n} ?', 'Annuler', 'Vue de dessus', 'Voir toute la maison', 'Touchez pour déplacer la maison', 'En attente de la carte du robot…', 'L’entité {e} n’existe pas', 'Robot', 'Non enregistrée', 'Ouvrir l’application', 'Chargement de la carte…'],
+    pl: ['Posprzątaj', 'Posprzątać: {n}?', 'Anuluj', 'Widok z góry', 'Pokaż cały dom', 'Dotknij, aby poruszać domem', 'Oczekiwanie na mapę robota…', 'Encja {e} nie istnieje', 'Robot', 'Niezarejestrowane', 'Otwórz aplikację', 'Wczytywanie mapy…'],
+    de: ['Reinigen', '{n} reinigen?', 'Abbrechen', 'Von oben ansehen', 'Ganzes Haus zeigen', 'Tippen, um das Haus zu bewegen', 'Warten auf die Karte des Roboters…', 'Entität {e} nicht gefunden', 'Roboter', 'Nicht registriert', 'App öffnen', 'Karte wird geladen…'],
+    it: ['Pulisci', 'Pulire {n}?', 'Annulla', 'Vista dall’alto', 'Mostra tutta la casa', 'Tocca per muovere la casa', 'In attesa della mappa del robot…', 'L’entità {e} non esiste', 'Robot', 'Non registrata', 'Apri l’applicazione', 'Caricamento della mappa…'],
+    nl: ['Schoonmaken', '{n} schoonmaken?', 'Annuleren', 'Van bovenaf bekijken', 'Hele huis tonen', 'Tik om het huis te bewegen', 'Wachten op de kaart van de robot…', 'Entiteit {e} bestaat niet', 'Robot', 'Niet geregistreerd', 'App openen', 'Kaart laden…'],
+    ca: ['Netejar', 'Netejar {n}?', 'Cancel·lar', 'Veure des de dalt', 'Veure tota la casa', 'Toca per moure la casa', 'Esperant el mapa del robot…', 'No existeix l’entitat {e}', 'Robot', 'Sense registrar', 'Obrir l’aplicació', 'Carregant el mapa…'] };
   const CSS = `:host{display:block;height:100%}
     ha-card{position:relative;overflow:hidden;height:100%;min-height:var(--alto,320px);display:block}
     ha-card.libre{background:var(--primary-background-color);border:0;box-shadow:none;border-radius:0}
@@ -28,6 +28,10 @@
     .barra button{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--divider-color,#8884);background:var(--ha-card-background,var(--card-background-color,#fff));color:var(--primary-text-color,#222);cursor:pointer;white-space:nowrap}
     .barra .si{background:var(--primary-color,#03a9f4);border-color:transparent;color:var(--text-primary-color,#fff)}
     .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--secondary-text-color,#888);font:400 14px/1.4 var(--fuente)}
+    .espera{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--secondary-text-color,#888);font:400 14px/1.4 var(--fuente)}
+    .espera i{width:36px;height:36px;border-radius:50%;border:3px solid var(--divider-color,#8884);border-top-color:var(--primary-color,#03a9f4);animation:gira 1s linear infinite;will-change:transform}
+    @keyframes gira{to{transform:rotate(360deg)}} casa-3d{transition:opacity .35s}
+    @media (prefers-reduced-motion:reduce){.espera i{animation-duration:4s} casa-3d{transition:none}}
     button:focus-visible,a:focus-visible{outline:2px solid var(--primary-color,#03a9f4);outline-offset:2px}`;
   const ICO = { planta: '<path d="M4 4h16v16H4zM4 11h9v9M13 4v3"/>', casa: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', abre: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>' };
 
@@ -46,6 +50,8 @@
     }
     return o;
   }
+  // cuando ya se ha pintado lo último (en una pestaña oculta no se pinta: no esperar)
+  const pintado = () => new Promise(r => { const t = setTimeout(r, 300); requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(t); r(); })); });
   const hex = c => { const v = (c || '').match(/[\d.]+/g); return v && v.length >= 3 && !(v.length > 3 && +v[3] < 0.5) ? '#' + v.slice(0, 3).map(n => Math.round(+n).toString(16).padStart(2, '0')).join('') : null; };
 
   class Tarjeta extends HTMLElement {
@@ -68,12 +74,12 @@
 
     monta() {
       const t = this.t, s = this.shadowRoot || this.attachShadow({ mode: 'open' });
-      s.innerHTML = `<style>${CSS}</style><ha-card style="--fuente:var(--ha-font-family-body,Roboto,system-ui,sans-serif)"><div class="msg" role="status"></div><button class="velo" type="button"><span></span></button>
+      s.innerHTML = `<style>${CSS}</style><ha-card style="--fuente:var(--ha-font-family-body,Roboto,system-ui,sans-serif)"><div class="msg" role="status"></div><div class="espera" role="status"><i></i><span></span></div><button class="velo" type="button"><span></span></button>
         <div class="barra" hidden></div><div class="ctl"><button type="button" class="p" aria-pressed="false"><svg viewBox="0 0 24 24">${ICO.planta}</svg></button><button type="button" class="e"><svg viewBox="0 0 24 24">${ICO.casa}</svg></button></div></ha-card>`;
-      const q = k => s.querySelector(k); this.raiz = q('ha-card'); this.msg = q('.msg'); this.barra = q('.barra'); this.velo = q('.velo');
+      const q = k => s.querySelector(k); this.raiz = q('ha-card'); this.msg = q('.msg'); this.espera = q('.espera'); this.espera.lastChild.textContent = t(11); this.barra = q('.barra'); this.velo = q('.velo');
       this.raiz.classList.toggle('libre', this.c.frame === false);
       if (this.c.height) this.raiz.style.setProperty('--alto', this.c.height + 'px');
-      const casa = this.casa = document.createElement('casa-3d'); casa.texto = v => v === 'Robot' ? t(8) : v === 'Sin registrar' ? t(9) : v; casa.idioma = this.h.language; casa.margen = { arriba: 8, abajo: 20, derecha: 0 }; casa.style.visibility = 'hidden';
+      const casa = this.casa = document.createElement('casa-3d'); casa.texto = v => v === 'Robot' ? t(8) : v === 'Sin registrar' ? t(9) : v; casa.idioma = this.h.language; casa.margen = { arriba: 8, abajo: 20, derecha: 0 }; casa.style.visibility = 'hidden'; casa.style.opacity = 0;
       this.msg.after(casa); this.k = {}; this.planta = this.c.view === 'top'; this.lista = false;
       const bp = q('.p'), be = q('.e'), rot = (b, x) => { b.title = x; b.setAttribute('aria-label', x); };
       rot(bp, t(3)); rot(be, t(4)); bp.setAttribute('aria-pressed', this.planta);
@@ -100,15 +106,18 @@
     // ---------- lo que llega de Home Assistant ----------
     pone() {
       const S = this.est(this.c.house), a = S && S.attributes, casa = this.casa;
-      if (!a || !a.cells_z) { if (!this.lista) this.msg.textContent = S ? this.t(6) : this.t(7, { e: this.c.house }); return; }
+      if (!a || !a.cells_z) { if (!this.lista) this.avisa(S ? this.t(6) : this.t(7, { e: this.c.house })); return; }
       const tema = (this.h.themes && this.h.themes.darkMode ? 'noche' : 'dia') + (this.h.themes ? this.h.themes.theme : '');
       if (tema !== this.k.tema) { this.k.tema = tema; const f = hex(getComputedStyle(this.raiz).backgroundColor); if (f) casa.fondo = f; casa.acento = '#d8401a'; casa.tema = tema.startsWith('noche') ? 'noche' : 'dia'; }
       if (S !== this.k.casa) { this.k.casa = S; this.carga(a); }
       if (this.lista) this.vivo();
     }
+    avisa(x) { this.msg.textContent = x; this.espera.hidden = true; }
     async carga(a) {
       const f = JSON.stringify([a.mapid, a.bbox, a.rooms, a.cells_z, a.house]); if (f === this.k.firma) return; this.k.firma = f;
-      let cells; try { cells = await abreRejilla(a.cells_z); } catch (e) { this.msg.textContent = String(e.message || e); return; }
+      if (!this.lista) { this.msg.textContent = ''; this.espera.hidden = false; }
+      let cells; try { cells = await abreRejilla(a.cells_z); } catch (e) { this.avisa(String(e.message || e)); return; }
+      if (!this.lista) await pintado();              // montar la casa ocupa al navegador: que antes se vea que está cargando
       if (!this.casa || this.k.firma !== f) return;
       const casa = this.casa, g = a.house || {}, cam = this.lista ? { ...casa.cam } : null;
       casa.amueblada = !!a.house; casa._corr = g.paredes || null; casa._acabado = g.suelo || ''; this.sillas = !!g.sillas_arriba; this.mapa = a;
@@ -116,6 +125,7 @@
       if (g.muebles) casa.guardados = g.muebles; else casa.muebles = casa.sugeridos();
       if (cam) casa.cam = cam; else this.encuadra(true);
       this.k.ruta = this.k.pose = this.k.st = null; this.pos = null; this.lista = true; this.msg.hidden = true; casa.style.visibility = ''; this.vivo();
+      await pintado(); if (this.casa === casa) { this.espera.hidden = true; casa.style.opacity = 1; }
     }
     vivo() {
       const casa = this.casa, R = this.est(this.c.path), P = this.est(this.c.pose), l = this.limpiando();
