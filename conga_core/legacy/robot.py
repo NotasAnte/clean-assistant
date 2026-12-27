@@ -893,6 +893,10 @@ class LegacyRobot:
             s.clean_time = g(10)
         if g(9) is not None:
             s.repeat_clean = g(9)
+        pref, water = g(8), g(12)     # succión/agua que INFORMA el robot (succión y agua comparten
+        if pref != s.reported_fan or water != s.reported_water:   # el campo al enviar: 0-3 / 10-13)
+            self.log(f"  [legacy] informa succión/agua: cleanPreference(8)={pref} waterLevel(12)={water}")
+            s.reported_fan, s.reported_water = pref, water
         if g(1):
             s.map_head_id = g(1)
         self._trail_step(prev)
