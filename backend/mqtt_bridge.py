@@ -110,6 +110,7 @@ class MqttBridge:
         self.schedules = schedules
         self._map_head_id = map_head_id
         self._rooms = rooms_provider
+        self._reported_sent = {}          # último valor publicado de lo que informa el robot
         # ver el comentario sobre FAN_LABELS_NEW/FAN_LABELS_LEGACY: el significado real de
         # FAN["Off"] depende del backend (nuevo = apagado real; legacy = remapeado a "máximo").
         backend = (env("CONGA_BACKEND", "new") or "new").lower()
@@ -466,6 +467,7 @@ class MqttBridge:
                 self._disc("sensor", f"{uid}_reported_{key}", {
                     "name": f"Conga {t(lang, nm)}", "unique_id": f"{uid}_reported_{key}",
                     "state_topic": f"conga/{node}/reported_{key}", "icon": icon})
+            self._reported_sent = {}      # broker reiniciado u otro idioma: publicar otra vez
             self._pub_reported()
         for key, name, icon in (("main_brush", "Cepillo central", "mdi:broom"),
                                 ("side_brush", "Cepillo lateral", "mdi:broom"),
@@ -915,7 +917,7 @@ class MqttBridge:
         if not self.client or not self.legacy or getattr(self.robot, "robeye", False):
             return
         lang = self._lang()
-        cache = self.__dict__.setdefault("_reported_sent", {})   # evita republicar lo mismo cada status
+        cache = self._reported_sent       # evita republicar lo mismo en cada status
         for key, labels in (("fan", self._fan_labels), ("water", WATER_LABELS)):
             lvl = self._reported_level(key)
             val = t(lang, labels.get(lvl, lvl))
