@@ -15,6 +15,7 @@
     ca: ['Netejar', 'Netejar {n}?', 'Cancel·lar', 'Veure des de dalt', 'Veure tota la casa', 'Toca per moure la casa', 'Esperant el mapa del robot…', 'No existeix l’entitat {e}', 'Robot', 'Sense registrar', 'Obrir l’aplicació'] };
   const CSS = `:host{display:block;height:100%}
     ha-card{position:relative;overflow:hidden;height:100%;min-height:var(--alto,320px);display:block}
+    ha-card.libre{background:var(--primary-background-color);border:0;box-shadow:none;border-radius:0}
     casa-3d{position:absolute;inset:0} [hidden]{display:none!important}
     .velo{position:absolute;inset:0;touch-action:pan-y;background:none;border:0;padding:0;margin:0;width:100%;cursor:pointer}
     .velo span{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);white-space:nowrap}
@@ -70,6 +71,7 @@
       s.innerHTML = `<style>${CSS}</style><ha-card style="--fuente:var(--ha-font-family-body,Roboto,system-ui,sans-serif)"><div class="msg" role="status"></div><button class="velo" type="button"><span></span></button>
         <div class="barra" hidden></div><div class="ctl"><button type="button" class="p" aria-pressed="false"><svg viewBox="0 0 24 24">${ICO.planta}</svg></button><button type="button" class="e"><svg viewBox="0 0 24 24">${ICO.casa}</svg></button></div></ha-card>`;
       const q = k => s.querySelector(k); this.raiz = q('ha-card'); this.msg = q('.msg'); this.barra = q('.barra'); this.velo = q('.velo');
+      this.raiz.classList.toggle('libre', this.c.frame === false);
       if (this.c.height) this.raiz.style.setProperty('--alto', this.c.height + 'px');
       const casa = this.casa = document.createElement('casa-3d'); casa.texto = v => v === 'Robot' ? t(8) : v === 'Sin registrar' ? t(9) : v; casa.idioma = this.h.language; casa.margen = { arriba: 8, abajo: 20, derecha: 0 }; casa.style.visibility = 'hidden';
       this.msg.after(casa); this.k = {}; this.planta = this.c.view === 'top'; this.lista = false;

@@ -126,6 +126,7 @@ path: sensor.conga_recorrido
 pose: sensor.conga_posicion
 vacuum: vacuum.conga
 view: top                         # opcional: empezar con la vista desde arriba
+frame: false                      # opcional: sin borde y con el fondo de la página
 rooms:                            # opcional: al tocar una habitación ofrece limpiarla
   10: button.conga_limpiar_cocina
 ```
