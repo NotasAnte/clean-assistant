@@ -1,6 +1,6 @@
 """Gen. legacy: leer la succión/agua que INFORMA el robot (campos 8 y 12 del status), decodificarla y
 exponerla (sensores de HA + /api/state), con el último nivel pedido como respaldo (#63)."""
-import os, sys, tempfile
+import json, os, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 D = tempfile.mkdtemp(); os.chdir(D)
@@ -46,6 +46,15 @@ assert c.de("/reported_fan") == ["Normal"] and c.de("/reported_water") == ["Medi
 r.robeye = True; br._reported_sent = {}; c.pubs.clear(); br._pub_reported()
 assert not c.pubs, "en robeye (Rowenta) no se publica"
 r.robeye = False
+
+# --- al publicar el descubrimiento (broker reiniciado) se reenvía aunque no haya cambiado, y traducido
+r.state.reported_fan, r.state.reported_water = 0, 10
+br._pub_reported(); c.pubs.clear(); br.publish_discovery()
+assert c.de("/reported_fan") == ["Eco"] and c.de("/reported_water") == ["Off"], c.pubs
+br.lang_provider = lambda: "en"; c.pubs.clear(); br.publish_discovery()
+names = [json.loads(p)["name"] for t, p in c.pubs if p and "_reported_" in t and t.endswith("/config")]
+assert names == ["Suction (robot)", "Water (robot)"], names
+assert c.de("/reported_fan") == ["Eco"], c.de("/reported_fan")
 
 # --- /api/state expone 'reported' decodificado con respaldo
 A.LEGACY = True
