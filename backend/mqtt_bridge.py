@@ -850,6 +850,8 @@ class MqttBridge:
         mapid, house = self.house_provider()
         if not mapid and self._house_sent:
             return                          # mapa provisional (el robot se ha perdido): se queda la última
+        if mapid is None and not self.robot.state.online:
+            return                          # recién arrancado, con el mapa de la caché: aún no se sabe de cuál es la casa
         busy = self.robot.state.state in ("cleaning", "paused", "returning")
         if busy and not force and mapid == self._house_sent:
             return
@@ -1015,6 +1017,9 @@ class MqttBridge:
             return
         s = self.robot.state
         self._update_availability(bool(s.online))
+        if (self.house_provider and s.state in ("docked", "idle")
+                and self.house_provider()[0] not in (None, 0, self._house_sent)):
+            self.publish_house()            # ya se sabe qué mapa es; si es el de la caché, no llegará aviso de mapa nuevo
         # 'mapping' (workMode 45 construyendo mapa) no es un estado válido de la entidad vacuum de HA:
         # se presenta como 'cleaning' (el robot se mueve y limpia mientras mapea).
         st = "cleaning" if s.state == "mapping" else s.state

@@ -64,6 +64,13 @@ c.pubs.clear(); br.publish_path(); assert not c.pubs
 r.trail = []; br.publish_path(); assert c.de("/path")[0]["strokes"] == []
 c.pubs.clear(); br.publish_discovery(); conf = [t for t, *_ in c.pubs if t.endswith("_house3d/config") or t.endswith("_path/config")]
 assert len(conf) == 2, conf
+# al arrancar: el mapa sale de la caché y el robot aún no ha dicho cuál es. No se pisa la casa retenida en
+# el broker con una sin muebles, y se publica en cuanto lo dice, aunque el mapa sea el mismo
+br._house_sent = None; br._last_pub.clear(); r.state.map_head_id, r.state.online, r.state.state = None, False, "unknown"
+c.pubs.clear(); br.publish_house(); br.publish_house(force=True); br.publish_discovery(); br.publish_state(); assert not c.de("/house3d"), "sin saber el mapa"
+r.state.online, r.state.map_head_id, r.state.state = True, 7, "docked"; br.publish_state(only_new=True)
+assert [h["house"]["muebles"][0]["tipo"] for h in c.de("/house3d")] == ["mesa"]
+c.pubs.clear(); br.publish_state(only_new=True); assert not c.de("/house3d"), "una sola vez"
 br.client = None
 
 js = A.ha_card(); txt = js.body.decode()
