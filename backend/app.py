@@ -662,6 +662,7 @@ def _ingest_report(rep: dict):
 # activa si MQTT_HOST está definido; si no, todos sus métodos son no-ops.
 ctx.mqtt = MqttBridge(ctx.robot, ctx.schedules, env, _map_head_id, _rooms_meta, persist=_save_prefs)
 ctx.mqtt.held_rooms_provider = _held_rooms                    # con un mapa temporal, las del guardado
+ctx.mqtt.seed_last_clean(ctx.history.last_clean())           # m² y tiempo de la última, tras reiniciar
 ctx.mqtt.map_image_live = ctx.ui_prefs["map_image_live"]     # mapa en vivo como imagen: OFF por defecto
 ctx.mqtt.map_image_live_s = ctx.ui_prefs["map_image_interval"]  # intervalo del mapa en vivo, 5-30 s
 ctx.mqtt.view_provider = lambda: ctx.view_settings            # la imagen sale con la misma vista que la UI
